@@ -1,4 +1,5 @@
 package com.seniorenlauncher.ui.screens
+import com.seniorenlauncher.util.i18n
 
 import android.content.Context
 import android.os.Build
@@ -51,8 +52,31 @@ fun SetupWizardScreen(
     var caregiverStep by remember { mutableIntStateOf(1) }
     var seniorStep by remember { mutableIntStateOf(1) }
 
+    val ctx = LocalContext.current
+    var showLanguagePicker by remember { mutableStateOf(!com.seniorenlauncher.util.LocaleHelper.isChosen(ctx)) }
+
+    if (!settings.privacyAccepted && showLanguagePicker) {
+        val currentLang = com.seniorenlauncher.util.LocaleHelper.saved(ctx)
+        LanguageSelectionScreen(
+            currentLanguage = currentLang,
+            onSelected = { code ->
+                com.seniorenlauncher.util.LocaleHelper.save(ctx, code)
+                com.seniorenlauncher.util.Str.refresh(ctx)
+                settingsVm.updateLanguage(code)
+                showLanguagePicker = false
+                if (code != currentLang) {
+                    (ctx as? android.app.Activity)?.recreate()
+                }
+            }
+        )
+        return
+    }
+
     if (!settings.privacyAccepted) {
-        PrivacyConsentScreen(onAccepted = { settingsVm.acceptPrivacy() })
+        PrivacyConsentScreen(
+            onAccepted = { settingsVm.acceptPrivacy() },
+            onChangeLanguage = { showLanguagePicker = true }
+        )
         return
     }
 
@@ -103,7 +127,93 @@ fun SetupWizardScreen(
 }
 
 @Composable
-fun PrivacyConsentScreen(onAccepted: () -> Unit) {
+fun LanguageSelectionScreen(
+    currentLanguage: String,
+    onSelected: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0F172A)) // Slate 900
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Spacer(Modifier.height(24.dp))
+
+        Icon(
+            Icons.Default.Language,
+            contentDescription = null,
+            modifier = Modifier.size(80.dp),
+            tint = Color(0xFF3B82F6)
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+        Text(
+            text = "Taal / Language",
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Black,
+            textAlign = TextAlign.Center,
+            color = Color.White,
+            lineHeight = 40.sp
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Text(
+            text = "Kies uw taal / Choose your language",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            color = Color(0xFFCBD5E1)
+        )
+
+        Spacer(Modifier.height(36.dp))
+
+        com.seniorenlauncher.util.LocaleHelper.SETUP_LANGUAGES.forEach { (code, name) ->
+            val interactionSource = remember { MutableInteractionSource() }
+            val pressed by interactionSource.collectIsPressedAsState()
+            val scale by animateFloatAsState(
+                targetValue = if (pressed) 0.96f else 1f,
+                animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)
+            )
+            val isCurrent = code == currentLanguage
+
+            Button(
+                onClick = { onSelected(code) },
+                interactionSource = interactionSource,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+                    .height(88.dp)
+                    .scale(scale),
+                shape = RoundedCornerShape(40.dp),
+                border = BorderStroke(
+                    width = if (isCurrent) 2.dp else 1.dp,
+                    color = if (isCurrent) Color(0xFF3B82F6) else Color.White.copy(alpha = 0.15f)
+                ),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E293B))
+            ) {
+                Text(
+                    text = name,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Black,
+                    color = Color.White
+                )
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+fun PrivacyConsentScreen(
+    onAccepted: () -> Unit,
+    onChangeLanguage: () -> Unit = {}
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -169,7 +279,7 @@ fun PrivacyConsentScreen(onAccepted: () -> Unit) {
         Spacer(Modifier.height(32.dp))
         
         Text(
-            text = "Door op de knop hieronder te drukken, gaat u akkoord met onze privacyverklaring.",
+            text = i18n(R.string.door_op_de_knop_hieronder),
             fontSize = 15.sp,
             textAlign = TextAlign.Center,
             color = Color(0xFFCBD5E1),
@@ -198,6 +308,14 @@ fun PrivacyConsentScreen(onAccepted: () -> Unit) {
         ) {
             Text(stringResource(R.string.privacy_accept).uppercase(), fontSize = 24.sp, fontWeight = FontWeight.Black)
         }
+
+        Spacer(Modifier.height(12.dp))
+
+        TextButton(onClick = onChangeLanguage) {
+            Icon(Icons.Default.Language, contentDescription = null, tint = Color(0xFF94A3B8), modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Taal / Language", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8))
+        }
         
         Spacer(Modifier.height(16.dp))
     }
@@ -214,7 +332,7 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "WELKOM.\nWIE STELT DEZE TELEFOON IN?",
+            text = i18n(R.string.welkom_nwie_stelt_deze_telefoon),
             fontSize = 32.sp,
             lineHeight = 42.sp,
             fontWeight = FontWeight.Black,
@@ -230,7 +348,7 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
         ) {
             Text(
-                "De setup bestaat uit twee delen: technische instellingen door de beheerder en visuele keuzes voor de senior.",
+                i18n(R.string.de_setup_bestaat_uit_twee),
                 modifier = Modifier.padding(24.dp),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
@@ -240,8 +358,8 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
         }
 
         SetupOptionCard(
-            title = "IK BEN DE MANTELZORGER",
-            description = "Ik stel dit toestel technisch in (aanbevolen).",
+            title = i18n(R.string.ik_ben_de_mantelzorger),
+            description = i18n(R.string.ik_stel_dit_toestel_technisch),
             icon = Icons.Default.VolunteerActivism,
             color = Color(0xFF3B82F6),
             onClick = { onFlowSelected(WizardSetupFlow.CAREGIVER) }
@@ -250,8 +368,8 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
         Spacer(Modifier.height(24.dp))
 
         SetupOptionCard(
-            title = "IK BEN DE GEBRUIKER",
-            description = "Ik ga deze telefoon direct zelf gebruiken.",
+            title = i18n(R.string.ik_ben_de_gebruiker),
+            description = i18n(R.string.ik_ga_deze_telefoon_direct),
             icon = Icons.Default.Person,
             color = Color(0xFF10B981),
             onClick = { onFlowSelected(WizardSetupFlow.SENIOR) }
@@ -301,7 +419,7 @@ fun ContactPickerDialog(onDismiss: () -> Unit, onContactSelected: (String, Strin
             colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
         ) {
             Column(Modifier.padding(24.dp)) {
-                Text("KIES EEN CONTACT", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.kies_een_contact), fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
                 
                 Spacer(Modifier.height(20.dp))
                 
@@ -309,7 +427,7 @@ fun ContactPickerDialog(onDismiss: () -> Unit, onContactSelected: (String, Strin
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Zoek op naam of nummer...", fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8)) },
+                    placeholder = { Text(i18n(R.string.zoek_op_naam_of_nummer), fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8)) },
                     leadingIcon = { Icon(Icons.Default.Search, null, tint = Color(0xFF94A3B8)) },
                     shape = RoundedCornerShape(20.dp),
                     singleLine = true,
@@ -384,7 +502,7 @@ fun ContactPickerDialog(onDismiss: () -> Unit, onContactSelected: (String, Strin
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
                 ) {
-                    Text("ANNULEREN", fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text(i18n(R.string.annuleren), fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }
             }
         }
