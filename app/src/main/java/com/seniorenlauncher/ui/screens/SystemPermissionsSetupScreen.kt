@@ -104,10 +104,17 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState()),
+            .systemBarsPadding()
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         Text(
             text = if (isSenior) i18n(R.string.de_telefoon_slim_maken) else i18n(R.string.wekker_sos_rechten),
             fontSize = if (isSenior) 36.sp else 32.sp,
@@ -137,8 +144,10 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
             icon = Icons.Default.Notifications,
             isSenior = isSenior,
             onClick = {
-                val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                context.startActivity(intent)
+                runCatching {
+                    val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                    context.startActivity(intent)
+                }
             }
         )
 
@@ -167,11 +176,13 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
             icon = Icons.Default.Layers,
             isSenior = isSenior,
             onClick = {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:${context.packageName}")
-                )
-                context.startActivity(intent)
+                runCatching {
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:${context.packageName}")
+                    )
+                    context.startActivity(intent)
+                }
             }
         )
 
@@ -185,10 +196,12 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
             isSenior = isSenior,
             onClick = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
-                        data = Uri.parse("package:${context.packageName}")
+                    runCatching {
+                        val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                            data = Uri.parse("package:${context.packageName}")
+                        }
+                        context.startActivity(intent)
                     }
-                    context.startActivity(intent)
                 }
             }
         )
@@ -203,10 +216,12 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
             isSenior = isSenior,
             onClick = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                        data = Uri.parse("package:${context.packageName}")
+                    runCatching {
+                        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                            data = Uri.parse("package:${context.packageName}")
+                        }
+                        context.startActivity(intent)
                     }
-                    context.startActivity(intent)
                 }
             }
         )
@@ -221,13 +236,17 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
             isSenior = isSenior,
             onClick = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-                        data = Uri.parse("package:${context.packageName}")
+                    runCatching {
+                        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                            data = Uri.parse("package:${context.packageName}")
+                        }
+                        context.startActivity(intent)
                     }
-                    context.startActivity(intent)
                 }
             }
         )
+
+        Spacer(Modifier.height(16.dp))
 
         PermissionRow(
             title = if (isSenior) i18n(R.string.s_6_altijd_aan_blijven) else i18n(R.string.batterij_optimalisatie_uit),
@@ -236,21 +255,25 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
             icon = Icons.Default.BatteryAlert,
             isSenior = isSenior,
             onClick = {
-                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.parse("package:${context.packageName}")
+                runCatching {
+                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:${context.packageName}")
+                    }
+                    context.startActivity(intent)
                 }
-                context.startActivity(intent)
             }
         )
 
-        Spacer(modifier = Modifier.weight(1f))
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(16.dp))
+        }
+
+        Spacer(Modifier.height(12.dp))
 
         Button(
             onClick = onNext,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (isSenior) 100.dp else 80.dp),
+                .heightIn(min = if (isSenior) 84.dp else 72.dp),
             shape = RoundedCornerShape(24.dp),
             enabled = allGranted,
             colors = ButtonDefaults.buttonColors(
@@ -260,10 +283,22 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
             Text(
                 text = if (allGranted) (if (isSenior) i18n(R.string.het_is_gelukt_ga_verder) else i18n(R.string.volgende_2)) 
                        else (if (isSenior) i18n(R.string.zet_de_6_knoppen_aan) else i18n(R.string.stel_alles_in_om_verder)),
-                fontSize = if (isSenior) 24.sp else 20.sp,
+                fontSize = if (isSenior) 22.sp else 20.sp,
                 fontWeight = FontWeight.Black,
                 textAlign = TextAlign.Center
             )
+        }
+
+        if (!allGranted) {
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = onNext) {
+                Text(
+                    i18n(R.string.nu_even_niet),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

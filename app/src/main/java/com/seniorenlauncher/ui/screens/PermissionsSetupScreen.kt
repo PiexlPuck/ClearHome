@@ -16,8 +16,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
@@ -133,25 +135,51 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
     var isGranted by remember(currentStep) {
         mutableStateOf(checkPermissions(context, currentCategory.permissions))
     }
+    var needsSettings by remember(currentStep) { mutableStateOf(false) }
+
+    // Background location must be requested separately on Android 11+ (a combined request is silently ignored).
+    val backgroundLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        isGranted = results.values.all { it }
+    ) {
+        isGranted = checkPermissions(context, currentCategory.permissions)
+        needsSettings = !isGranted
+        if (isGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION in currentCategory.permissions &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED
+        ) {
+            backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        }
+    }
+
+    // Re-check when returning from the system App Settings screen.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, currentStep) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                isGranted = checkPermissions(context, currentCategory.permissions)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF0F172A)) // Slate 900
+            .systemBarsPadding()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Premium Stepper
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -179,7 +207,7 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             AnimatedContent(
                 targetState = currentCategory,
@@ -191,16 +219,18 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
             ) { category ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
                 ) {
                     // Luminous Icon
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(160.dp)
+                        modifier = Modifier.size(120.dp)
                     ) {
                         Surface(
-                            modifier = Modifier.size(120.dp),
-                            shape = RoundedCornerShape(40.dp),
+                            modifier = Modifier.size(104.dp),
+                            shape = RoundedCornerShape(32.dp),
                             color = Color(0xFF3B82F6).copy(alpha = 0.1f),
                             border = BorderStroke(1.dp, Color(0xFF3B82F6).copy(alpha = 0.2f))
                         ) {
@@ -208,14 +238,14 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                                 Icon(
                                     imageVector = category.icon,
                                     contentDescription = null,
-                                    modifier = Modifier.size(72.dp),
+                                    modifier = Modifier.size(60.dp),
                                     tint = Color(0xFF3B82F6)
                                 )
                             }
                         }
                     }
                     
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     Text(
                         text = category.title.uppercase(),
@@ -315,7 +345,24 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                     )
 
                     Button(
-                        onClick = { launcher.launch(currentCategory.permissions.toTypedArray()) },
+                        onClick = {
+                            if (needsSettings) {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(
+                                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            android.net.Uri.fromParts("package", context.packageName, null)
+                                        )
+                                    )
+                                }
+                            } else {
+                                launcher.launch(
+                                    currentCategory.permissions
+                                        .filter { it != Manifest.permission.ACCESS_BACKGROUND_LOCATION }
+                                        .toTypedArray()
+                                )
+                            }
+                        },
                         interactionSource = grantInteractionSource,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -347,7 +394,9 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
 }
 
 private fun checkPermissions(context: Context, permissions: List<String>): Boolean {
-    return permissions.all {
-        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
-    }
+    return permissions
+        .filter { it != Manifest.permission.ACCESS_BACKGROUND_LOCATION }
+        .all {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
 }

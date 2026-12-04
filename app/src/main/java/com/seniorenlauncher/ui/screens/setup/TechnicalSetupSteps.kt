@@ -56,6 +56,9 @@ fun DefaultAppsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val roleManager = context.getSystemService(Context.ROLE_SERVICE) as RoleManager
+                    if (roleManager.isRoleAvailable(RoleManager.ROLE_HOME) && roleManager.isRoleHeld(RoleManager.ROLE_HOME)) {
+                        isDefaultHome = true
+                    }
                     isDefaultDialer = roleManager.isRoleHeld(RoleManager.ROLE_DIALER)
                     isDefaultSms = roleManager.isRoleHeld(RoleManager.ROLE_SMS)
                 } else {
@@ -76,9 +79,20 @@ fun DefaultAppsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
     val allDone = isDefaultHome && isDefaultDialer && isDefaultSms
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         Text(
             text = if (isSenior) i18n(R.string.de_telefoon_veilig_maken) else i18n(R.string.standaard_apps),
             fontSize = if (isSenior) 36.sp else 32.sp,
@@ -108,11 +122,25 @@ fun DefaultAppsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
             icon = Icons.Default.Home,
             isSenior = isSenior,
             onClick = {
-                val intent = Intent(Intent.ACTION_MAIN).apply {
-                    addCategory(Intent.CATEGORY_HOME)
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                runCatching {
+                    val roleManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        context.getSystemService(Context.ROLE_SERVICE) as RoleManager
+                    } else null
+                    if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                        roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                    } else {
+                        val intent = Intent(android.provider.Settings.ACTION_HOME_SETTINGS)
+                        context.startActivity(intent)
+                    }
+                }.onFailure {
+                    runCatching {
+                        val fallback = Intent(Intent.ACTION_MAIN).apply {
+                            addCategory(Intent.CATEGORY_HOME)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        context.startActivity(fallback)
+                    }
                 }
-                context.startActivity(intent)
             }
         )
 
@@ -125,15 +153,17 @@ fun DefaultAppsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
             icon = Icons.Default.Phone,
             isSenior = isSenior,
             onClick = {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val roleManager = context.getSystemService(Context.ROLE_SERVICE) as RoleManager
-                    val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
-                    roleLauncher.launch(intent)
-                } else {
-                    val intent = Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
-                        putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, context.packageName)
+                runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val roleManager = context.getSystemService(Context.ROLE_SERVICE) as RoleManager
+                        val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
+                        roleLauncher.launch(intent)
+                    } else {
+                        val intent = Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
+                            putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, context.packageName)
+                        }
+                        roleLauncher.launch(intent)
                     }
-                    roleLauncher.launch(intent)
                 }
             }
         )
@@ -147,25 +177,29 @@ fun DefaultAppsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
             icon = Icons.Default.Sms,
             isSenior = isSenior,
             onClick = {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val roleManager = context.getSystemService(Context.ROLE_SERVICE) as RoleManager
-                    val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS)
-                    roleLauncher.launch(intent)
-                } else {
-                    val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT).apply {
-                        putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, context.packageName)
+                runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val roleManager = context.getSystemService(Context.ROLE_SERVICE) as RoleManager
+                        val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS)
+                        roleLauncher.launch(intent)
+                    } else {
+                        val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT).apply {
+                            putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, context.packageName)
+                        }
+                        roleLauncher.launch(intent)
                     }
-                    roleLauncher.launch(intent)
                 }
             }
         )
 
-        Spacer(Modifier.weight(1f))
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(16.dp))
+        }
+
+        Spacer(Modifier.height(12.dp))
 
         Button(
             onClick = onNext,
-            modifier = Modifier.fillMaxWidth().height(if (isSenior) 100.dp else 80.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (isSenior) 84.dp else 72.dp),
             shape = RoundedCornerShape(24.dp),
             enabled = allDone,
             colors = ButtonDefaults.buttonColors(
@@ -175,10 +209,22 @@ fun DefaultAppsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
             Text(
                 text = if (allDone) (if (isSenior) i18n(R.string.het_is_gelukt_ga_verder) else i18n(R.string.volgende_2)) 
                        else (if (isSenior) i18n(R.string.stel_de_3_knoppen_in) else i18n(R.string.stel_alles_in)), 
-                fontSize = if (isSenior) 24.sp else 22.sp, 
+                fontSize = if (isSenior) 22.sp else 20.sp, 
                 fontWeight = FontWeight.Black,
                 textAlign = TextAlign.Center
             )
+        }
+
+        if (!allDone) {
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = onNext) {
+                Text(
+                    i18n(R.string.nu_even_niet),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -204,6 +250,8 @@ fun SosSetupScreen(onNext: () -> Unit, settingsVm: SettingsViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
+            .imePadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -364,9 +412,14 @@ fun FallDetectionSetupScreen(onNext: () -> Unit, settingsVm: SettingsViewModel) 
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         Text(
             text = i18n(R.string.valdetectie_2),
             fontSize = 32.sp,
@@ -421,8 +474,10 @@ fun FallDetectionSetupScreen(onNext: () -> Unit, settingsVm: SettingsViewModel) 
                 )
             }
         }
+        Spacer(Modifier.height(16.dp))
+        }
         
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(12.dp))
         
         Button(
             onClick = onNext,
@@ -443,9 +498,15 @@ fun SecuritySetupScreen(onNext: () -> Unit, settingsVm: SettingsViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
+            .imePadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         Text(
             text = i18n(R.string.beveiliging_instellen),
             fontSize = 32.sp,
@@ -500,8 +561,10 @@ fun SecuritySetupScreen(onNext: () -> Unit, settingsVm: SettingsViewModel) {
                 )
             }
         }
+        Spacer(Modifier.height(16.dp))
+        }
         
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(12.dp))
         
         Button(
             onClick = {
@@ -527,6 +590,8 @@ fun HandoverScreen(onNext: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

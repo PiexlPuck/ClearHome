@@ -51,6 +51,7 @@ fun SetupWizardScreen(
     var flow by remember { mutableStateOf(WizardSetupFlow.NONE) }
     var caregiverStep by remember { mutableIntStateOf(1) }
     var seniorStep by remember { mutableIntStateOf(1) }
+    var seniorDirect by remember { mutableStateOf(false) }
 
     val ctx = LocalContext.current
     var showLanguagePicker by remember { mutableStateOf(!com.seniorenlauncher.util.LocaleHelper.isChosen(ctx)) }
@@ -82,7 +83,11 @@ fun SetupWizardScreen(
 
     when (flow) {
         WizardSetupFlow.NONE -> {
-            FlowSelectionScreen(onFlowSelected = { flow = it })
+            FlowSelectionScreen(onFlowSelected = {
+                seniorDirect = (it == WizardSetupFlow.SENIOR)
+                seniorStep = 1
+                flow = it
+            })
         }
         WizardSetupFlow.CAREGIVER -> {
             when (caregiverStep) {
@@ -93,6 +98,7 @@ fun SetupWizardScreen(
                 5 -> FallDetectionSetupScreen(onNext = { caregiverStep = 6 }, settingsVm = settingsVm)
                 6 -> SecuritySetupScreen(onNext = { caregiverStep = 7 }, settingsVm = settingsVm)
                 7 -> HandoverScreen(onNext = { 
+                    seniorDirect = false
                     flow = WizardSetupFlow.SENIOR
                     seniorStep = 1
                 })
@@ -104,7 +110,10 @@ fun SetupWizardScreen(
             val sosCount by contactDao.getSosContacts().collectAsState(initial = emptyList())
 
             when (seniorStep) {
-                1 -> SeniorWelcomeStep(onNext = { seniorStep = 5 })
+                1 -> SeniorWelcomeStep(onNext = { seniorStep = if (seniorDirect) 2 else 5 })
+                2 -> PermissionsSetupScreen(onNext = { seniorStep = 3 }, isSenior = true)
+                3 -> SystemPermissionsSetupScreen(onNext = { seniorStep = 4 }, isSenior = true)
+                4 -> DefaultAppsSetupScreen(onNext = { seniorStep = 5 }, isSenior = true)
                 5 -> SeniorReadingStep(onNext = { seniorStep = 6 }, settingsVm = settingsVm)
                 6 -> SeniorColorsStep(onNext = { seniorStep = 7 }, settingsVm = settingsVm)
                 7 -> {
@@ -135,6 +144,7 @@ fun LanguageSelectionScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF0F172A)) // Slate 900
+            .systemBarsPadding()
             .padding(24.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -218,6 +228,7 @@ fun PrivacyConsentScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF0F172A)) // Slate 900
+            .systemBarsPadding()
             .padding(24.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -327,6 +338,8 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF0F172A)) // Slate 900
+            .systemBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

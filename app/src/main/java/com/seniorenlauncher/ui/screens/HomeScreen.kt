@@ -4,10 +4,12 @@ import com.seniorenlauncher.util.i18n
 
 import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -183,7 +185,7 @@ fun HomeScreenContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp)
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
                     .navigationBarsPadding()
             ) {
                 HomeSOSButton(
@@ -211,81 +213,118 @@ fun HomeScreenContent(
                 )
             }
 
-            // App Grid Pager
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
-                pageSpacing = 32.dp
-            ) { pageIndex ->
-            val startIdx = pageIndex * appsPerPage
-            
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(cols),
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                userScrollEnabled = false
+            // App Grid Pager with adaptive tile sizing
+            BoxWithConstraints(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
             ) {
-                // Apps voor deze pagina
-                val endIdx = Math.min(startIdx + appsPerPage, allVisibleApps.size)
-                if (startIdx < allVisibleApps.size) {
-                    val pageApps = allVisibleApps.subList(startIdx, endIdx)
-                    items(pageApps) { app ->
-                        BigButton(
-                            emoji = app.emoji,
-                            icon = app.icon,
-                            vectorIcon = app.vectorIcon,
-                            label = app.name,
-                            color = app.color,
-                            small = settings.layout == LayoutType.GRID_3x4,
-                            badge = if (app.id == "sms" || app.id == "phone") {
-                               NotificationListener.getBadgeCountByAppId(app.id, settings.appMappings, badgeCounts)
-                            } else 0,
-                            weatherText = app.weatherOverlay,
-                            onClick = {
-                                when {
-                                    app.id == "camera" -> AppLauncher.openSystemCamera(context)
-                                    app.id == "wifi" -> onWifiClick()
-                                    app.id == "bluetooth" -> onBluetoothClick()
-                                    app.id == "remote_support" -> onNavigate("remote_support")
-                                    app.id == "settings" -> onSettingsClick()
-                                    app.id.startsWith("mapped_") -> {
-                                        val pkg = settings.appMappings[app.id]
-                                        if (pkg != null) AppLauncher.launchApp(context, pkg)
+                val gap = 14.dp
+                val rows = max(1, ceil(appsPerPage.toDouble() / cols).toInt())
+                val defaultTileH = if (settings.layout == LayoutType.GRID_3x4) 120.dp else 168.dp
+                val availableH = (maxHeight - 16.dp).coerceAtLeast(120.dp)
+                val fitAll = (availableH - gap * (rows - 1)) / rows
+                val tileH = fitAll.coerceIn(96.dp, defaultTileH)
+
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    pageSpacing = 24.dp
+                ) { pageIndex ->
+                    val startIdx = pageIndex * appsPerPage
+
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(cols),
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(gap),
+                        horizontalArrangement = Arrangement.spacedBy(gap)
+                    ) {
+                        // Apps voor deze pagina
+                        val endIdx = Math.min(startIdx + appsPerPage, allVisibleApps.size)
+                        if (startIdx < allVisibleApps.size) {
+                            val pageApps = allVisibleApps.subList(startIdx, endIdx)
+                            items(pageApps) { app ->
+                                BigButton(
+                                    emoji = app.emoji,
+                                    icon = app.icon,
+                                    vectorIcon = app.vectorIcon,
+                                    label = app.name,
+                                    color = app.color,
+                                    small = settings.layout == LayoutType.GRID_3x4,
+                                    heightOverride = tileH,
+                                    badge = if (app.id == "sms" || app.id == "phone") {
+                                        NotificationListener.getBadgeCountByAppId(app.id, settings.appMappings, badgeCounts)
+                                    } else 0,
+                                    weatherText = app.weatherOverlay,
+                                    onClick = {
+                                        when {
+                                            app.id == "camera" -> AppLauncher.openSystemCamera(context)
+                                            app.id == "wifi" -> onWifiClick()
+                                            app.id == "bluetooth" -> onBluetoothClick()
+                                            app.id == "remote_support" -> onNavigate("remote_support")
+                                            app.id == "settings" -> onSettingsClick()
+                                            app.id.startsWith("mapped_") -> {
+                                                val pkg = settings.appMappings[app.id]
+                                                if (pkg != null) AppLauncher.launchApp(context, pkg)
+                                            }
+                                            else -> onNavigate(app.id)
+                                        }
+                                    },
+                                    onLongClick = {
+                                        if (app.id != "settings" && app.id != "wifi" && app.id != "bluetooth") {
+                                            onAppLongClick(app.id)
+                                        }
                                     }
-                                    else -> onNavigate(app.id)
-                                }
-                            },
-                            onLongClick = {
-                                if (app.id != "settings" && app.id != "wifi" && app.id != "bluetooth") {
-                                    onAppLongClick(app.id)
-                                }
+                                )
                             }
-                        )
+                        }
+
+                        // Voeg de Toevoegen knop toe als we op de juiste pagina zijn
+                        val addBtnIdx = allVisibleApps.size
+                        val start = startIdx
+                        val limit = startIdx + appsPerPage
+
+                        if (addBtnIdx in start until limit) {
+                            item {
+                                BigButton(
+                                    emoji = "➕",
+                                    label = i18n(R.string.toevoegen),
+                                    color = Color(0xFF718096),
+                                    small = settings.layout == LayoutType.GRID_3x4,
+                                    heightOverride = tileH,
+                                    onClick = onAddApp
+                                )
+                            }
+                        }
                     }
                 }
-                
-                // Voeg de i18n(R.string.toevoegen) knop toe als we op de juiste pagina zijn
-                val addBtnIdx = allVisibleApps.size
-                val start = startIdx
-                val limit = startIdx + appsPerPage
-                
-                if (addBtnIdx in start until limit) {
-                    item {
-                        BigButton(
-                            emoji = "➕",
-                            label = i18n(R.string.toevoegen),
-                            color = Color(0xFF718096),
-                            small = settings.layout == LayoutType.GRID_3x4,
-                            onClick = onAddApp
+            }
+
+            if (pageCount > 1) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(pageCount) { idx ->
+                        val active = pagerState.currentPage == idx
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .size(if (active) 10.dp else 7.dp)
+                                .background(
+                                    color = if (active) Color(0xFF6366F1) else Color.White.copy(alpha = 0.3f),
+                                    shape = CircleShape
+                                )
                         )
                     }
                 }
             }
         }
     }
-}
 }
 
 @Preview(showSystemUi = true)

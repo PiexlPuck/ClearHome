@@ -63,12 +63,14 @@ fun SeniorenLauncherTheme(
         else -> ClassicColors
     }
 
-    val scaleFactor = fontSize / 18f
-    
+    val scaleFactor = (fontSize / 18f).coerceIn(1f, 1.65f)
+
     val currentDensity = LocalDensity.current
+    // Scale only fontScale (not dp density) so text grows cleanly without blowing up
+    // button heights, paddings, and screen layout or pushing controls off-screen.
     val customDensity = Density(
-        density = currentDensity.density * scaleFactor,
-        fontScale = currentDensity.fontScale * scaleFactor
+        density = currentDensity.density,
+        fontScale = (currentDensity.fontScale * scaleFactor).coerceAtMost(1.8f)
     )
 
     CompositionLocalProvider(LocalDensity provides customDensity) {

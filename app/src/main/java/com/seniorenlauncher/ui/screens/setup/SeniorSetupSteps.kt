@@ -5,8 +5,10 @@ import com.seniorenlauncher.util.i18n
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,20 +28,24 @@ import kotlinx.coroutines.launch
 @Composable
 fun SeniorWelcomeStep(onNext: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("👋", fontSize = 100.sp)
-        Text(i18n(R.string.welkom), fontSize = 40.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(24.dp))
+        Text("👋", fontSize = 84.sp)
+        Text(i18n(R.string.welkom), fontSize = 36.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(20.dp))
         Text(
             i18n(R.string.we_gaan_uw_telefoon_samen),
-            fontSize = 26.sp,
+            fontSize = 24.sp,
             textAlign = TextAlign.Center,
-            lineHeight = 36.sp
+            lineHeight = 34.sp
         )
-        Spacer(Modifier.height(64.dp))
+        Spacer(Modifier.height(48.dp))
         Button(
             onClick = onNext,
             modifier = Modifier.fillMaxWidth().height(80.dp),
@@ -55,19 +61,31 @@ fun SeniorReadingStep(onNext: () -> Unit, settingsVm: SettingsViewModel) {
     val settings by settingsVm.settings.collectAsState()
     
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(i18n(R.string.welkom_hoe_groot_wilt_u), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(48.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(i18n(R.string.welkom_hoe_groot_wilt_u), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(32.dp))
+            
+            ReadingOptionCard(i18n(R.string.dit_is_normale_tekst), 18, settings.fontSize == 18) { settingsVm.updateFontSize(18) }
+            Spacer(Modifier.height(16.dp))
+            ReadingOptionCard(i18n(R.string.dit_is_grote_tekst), 24, settings.fontSize == 24) { settingsVm.updateFontSize(24) }
+            Spacer(Modifier.height(16.dp))
+            ReadingOptionCard(i18n(R.string.dit_is_reusachtig), 30, settings.fontSize == 30) { settingsVm.updateFontSize(30) }
+            Spacer(Modifier.height(16.dp))
+        }
         
-        ReadingOptionCard(i18n(R.string.dit_is_normale_tekst), 18, settings.fontSize == 18) { settingsVm.updateFontSize(18) }
-        Spacer(Modifier.height(16.dp))
-        ReadingOptionCard(i18n(R.string.dit_is_grote_tekst), 24, settings.fontSize == 24) { settingsVm.updateFontSize(24) }
-        Spacer(Modifier.height(20.dp))
-        ReadingOptionCard(i18n(R.string.dit_is_reusachtig), 30, settings.fontSize == 30) { settingsVm.updateFontSize(30) }
-        
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(12.dp))
         
         Button(
             onClick = onNext,
@@ -103,17 +121,29 @@ fun SeniorColorsStep(onNext: () -> Unit, settingsVm: SettingsViewModel) {
     val settings by settingsVm.settings.collectAsState()
     
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(i18n(R.string.welkom_welke_kleuren_vindt_u), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(48.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(i18n(R.string.welkom_welke_kleuren_vindt_u), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(32.dp))
+            
+            SeniorThemeCard(i18n(R.string.klassiek_zacht), AppTheme.CLASSIC, settings.theme == AppTheme.CLASSIC) { settingsVm.updateTheme(AppTheme.CLASSIC) }
+            Spacer(Modifier.height(24.dp))
+            SeniorThemeCard(i18n(R.string.hoog_contrast_fel), AppTheme.HIGH_CONTRAST, settings.theme == AppTheme.HIGH_CONTRAST) { settingsVm.updateTheme(AppTheme.HIGH_CONTRAST) }
+            Spacer(Modifier.height(16.dp))
+        }
         
-        SeniorThemeCard(i18n(R.string.klassiek_zacht), AppTheme.CLASSIC, settings.theme == AppTheme.CLASSIC) { settingsVm.updateTheme(AppTheme.CLASSIC) }
-        Spacer(Modifier.height(32.dp))
-        SeniorThemeCard(i18n(R.string.hoog_contrast_fel), AppTheme.HIGH_CONTRAST, settings.theme == AppTheme.HIGH_CONTRAST) { settingsVm.updateTheme(AppTheme.HIGH_CONTRAST) }
-        
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(12.dp))
         
         Button(
             onClick = onNext,
@@ -152,7 +182,12 @@ fun SeniorEmergencyStep(onNext: () -> Unit) {
     var phone by remember { mutableStateOf("") }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("🆘", fontSize = 60.sp)
@@ -192,6 +227,11 @@ fun SeniorEmergencyStep(onNext: () -> Unit) {
             shape = RoundedCornerShape(20.dp)
         ) {
             Text(i18n(R.string.bewaar_contact), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = onNext) {
+            Text(i18n(R.string.nu_even_niet), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         
         Spacer(Modifier.height(24.dp))
