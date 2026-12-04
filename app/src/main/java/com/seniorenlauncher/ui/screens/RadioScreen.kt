@@ -340,7 +340,8 @@ fun AddRadioDialog(
                             scope.launch {
                                 try {
                                     val response = withContext(Dispatchers.IO) {
-                                        URL("https://de1.api.radio-browser.info/json/stations/byname/${input.trim().replace(" ", "%20")}").readText()
+                                        val encodedQuery = java.net.URLEncoder.encode(input.trim(), "UTF-8").replace("+", "%20")
+                                        URL("https://de1.api.radio-browser.info/json/stations/byname/$encodedQuery").readText()
                                     }
                                     val json = JSONArray(response)
                                     val list = mutableListOf<RadioSearchResult>()

@@ -2,22 +2,29 @@ package com.seniorenlauncher.receiver
 import com.seniorenlauncher.R
 import com.seniorenlauncher.util.i18n
 
+import android.Manifest
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.provider.CalendarContract
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.MainActivity
+import com.seniorenlauncher.util.SecurityUtils
 import kotlinx.coroutines.*
 import java.util.Calendar
 
 class CalendarReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != CalendarContract.ACTION_EVENT_REMINDER) return
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) return
+
         val pendingResult = goAsync()
 
         @OptIn(DelicateCoroutinesApi::class)
@@ -58,20 +65,23 @@ class CalendarReminderReceiver : BroadcastReceiver() {
 
                 // 2. Bouw de Intent (EXTREEM DWINGEND)
                 val notificationId = 9999
-                val fullScreenIntent = Intent(context, MainActivity::class.java).apply {
-                    data = null 
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                    
-                    putExtra("NAVIGATE_TO", "alarm_trigger")
-                    putExtra("ALARM_LABEL", ttsLabel)
-                    putExtra("ALARM_ID", eventId)
-                    putExtra("ALARM_HOUR", now.get(Calendar.HOUR_OF_DAY)) 
-                    putExtra("ALARM_MINUTE", now.get(Calendar.MINUTE))
-                    putExtra("isAgendaEvent", true)
-                    putExtra("agendaTitle", eventTitle)
-                    
-                    action = "com.seniorenlauncher.CALENDAR_ALARM_$eventId"
-                }
+                val fullScreenIntent = SecurityUtils.signInternalIntent(
+                    context,
+                    Intent(context, MainActivity::class.java).apply {
+                        data = null 
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                        
+                        putExtra("NAVIGATE_TO", "alarm_trigger")
+                        putExtra("ALARM_LABEL", ttsLabel)
+                        putExtra("ALARM_ID", eventId)
+                        putExtra("ALARM_HOUR", now.get(Calendar.HOUR_OF_DAY)) 
+                        putExtra("ALARM_MINUTE", now.get(Calendar.MINUTE))
+                        putExtra("isAgendaEvent", true)
+                        putExtra("agendaTitle", eventTitle)
+                        
+                        action = "com.seniorenlauncher.CALENDAR_ALARM_$eventId"
+                    }
+                )
 
                 val pendingIntent = PendingIntent.getActivity(
                     context,

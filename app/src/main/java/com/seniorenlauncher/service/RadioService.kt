@@ -1,6 +1,7 @@
 package com.seniorenlauncher.service
 
 import android.content.Intent
+import android.os.Process
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -29,7 +30,29 @@ class RadioService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .build()
 
-        mediaSession = MediaSession.Builder(this, player).build()
+        mediaSession = MediaSession.Builder(this, player)
+            .setCallback(object : MediaSession.Callback {
+                @OptIn(UnstableApi::class)
+                override fun onConnect(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo
+                ): MediaSession.ConnectionResult {
+                    val pkg = controller.packageName
+                    val uid = controller.uid
+                    val isTrusted = uid == Process.myUid() ||
+                        uid == Process.SYSTEM_UID ||
+                        pkg == packageName ||
+                        pkg == "com.android.systemui" ||
+                        pkg.contains("bluetooth") ||
+                        session.isMediaNotificationController(controller)
+                    return if (isTrusted) {
+                        super.onConnect(session, controller)
+                    } else {
+                        MediaSession.ConnectionResult.reject()
+                    }
+                }
+            })
+            .build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {

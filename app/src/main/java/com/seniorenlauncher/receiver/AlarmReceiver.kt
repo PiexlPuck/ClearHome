@@ -11,6 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.MainActivity
+import com.seniorenlauncher.util.SecurityUtils
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -28,17 +29,20 @@ class AlarmReceiver : BroadcastReceiver() {
         // Gebruik het centrale kanaal uit LauncherApp voor consistentie en Android 16 betrouwbaarheid
         val channelId = LauncherApp.CH_ALARM
 
-        val fullScreenIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("NAVIGATE_TO", "alarm_trigger")
-            putExtra("ALARM_LABEL", label)
-            putExtra("ALARM_ID", alarmId)
-            putExtra("ALARM_SOUND", soundUri)
-            putExtra("ALARM_HOUR", hour)
-            putExtra("ALARM_MINUTE", minute)
-            putExtra("ALARM_MORNING_ROUTINE", isMorningRoutine)
-            action = "com.seniorenlauncher.ALARM_OPEN_$alarmId"
-        }
+        val fullScreenIntent = SecurityUtils.signInternalIntent(
+            context,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("NAVIGATE_TO", "alarm_trigger")
+                putExtra("ALARM_LABEL", label)
+                putExtra("ALARM_ID", alarmId)
+                putExtra("ALARM_SOUND", soundUri)
+                putExtra("ALARM_HOUR", hour)
+                putExtra("ALARM_MINUTE", minute)
+                putExtra("ALARM_MORNING_ROUTINE", isMorningRoutine)
+                action = "com.seniorenlauncher.ALARM_OPEN_$alarmId"
+            }
+        )
         
         val pendingIntent = PendingIntent.getActivity(
             context, 

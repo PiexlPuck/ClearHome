@@ -11,8 +11,11 @@ import androidx.lifecycle.viewModelScope
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.*
 import com.seniorenlauncher.service.FallDetectionService
+import com.seniorenlauncher.util.SecurityUtils
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -21,6 +24,17 @@ class SettingsViewModel : ViewModel() {
 
     val settings: StateFlow<AppSettings> = repository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
+
+    private val _sessionUnlocked = MutableStateFlow(false)
+    val sessionUnlocked: StateFlow<Boolean> = _sessionUnlocked.asStateFlow()
+
+    fun grantSessionUnlock() {
+        _sessionUnlocked.value = true
+    }
+
+    fun revokeSessionUnlock() {
+        _sessionUnlocked.value = false
+    }
 
     fun updateTheme(t: AppTheme) {
         viewModelScope.launch { repository.setTheme(t) }
@@ -132,15 +146,19 @@ class SettingsViewModel : ViewModel() {
     }
 
     fun lockSettings() {
+        _sessionUnlocked.value = false
         viewModelScope.launch { repository.setSettingsLocked(true) }
     }
 
     fun unlockSettings() {
+        _sessionUnlocked.value = true
         viewModelScope.launch { repository.setSettingsLocked(false) }
     }
 
     fun setPinCode(pin: String) {
-        viewModelScope.launch { repository.setPinCode(pin) }
+        if (SecurityUtils.isValidPinFormat(pin)) {
+            viewModelScope.launch { repository.setPinCode(pin) }
+        }
     }
 
     fun completeSetup() {
@@ -151,7 +169,14 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { repository.setPrivacyAccepted(true) }
     }
 
-    fun verifyPin(pin: String): Boolean = pin == (settings.value.pinCode ?: "1234")
+    fun verifyPin(pin: String): Boolean {
+        val stored = settings.value.pinCode
+        val matched = SecurityUtils.verifyPin(pin, stored)
+        if (matched && !SecurityUtils.isHashedPin(stored)) {
+            viewModelScope.launch { repository.setPinCode(pin) }
+        }
+        return matched
+    }
 
     fun setUserPhoneNumber(number: String?) {
         viewModelScope.launch { repository.setUserPhoneNumber(number) }

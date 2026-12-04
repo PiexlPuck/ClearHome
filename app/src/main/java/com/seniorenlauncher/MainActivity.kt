@@ -24,6 +24,7 @@ import com.seniorenlauncher.ui.screens.*
 import com.seniorenlauncher.ui.theme.SeniorenLauncherTheme
 import com.seniorenlauncher.ui.screens.home.*
 import com.seniorenlauncher.service.SeniorInCallService
+import com.seniorenlauncher.util.SecurityUtils
 import com.seniorenlauncher.util.UpdateManager
 import android.telecom.Call
 import android.util.Log
@@ -47,7 +48,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        if (intent?.getStringExtra("NAVIGATE_TO") == "alarm_trigger" || intent?.getStringExtra("NAVIGATE_TO") == "fall_detected") {
+        if (SecurityUtils.isTrustedInternalIntent(this, intent) &&
+            (intent?.getStringExtra("NAVIGATE_TO") == "alarm_trigger" || intent?.getStringExtra("NAVIGATE_TO") == "fall_detected")
+        ) {
             setupLockscreenBypass()
         }
         
@@ -204,7 +207,9 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getStringExtra("NAVIGATE_TO") == "alarm_trigger" || intent.getStringExtra("NAVIGATE_TO") == "fall_detected") {
+        if (SecurityUtils.isTrustedInternalIntent(this, intent) &&
+            (intent.getStringExtra("NAVIGATE_TO") == "alarm_trigger" || intent.getStringExtra("NAVIGATE_TO") == "fall_detected")
+        ) {
             setupLockscreenBypass()
         }
         handleIntent(intent)
@@ -212,13 +217,30 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         intent?.let {
-            val navigateTo = it.getStringExtra("NAVIGATE_TO")
+            val action = it.action
+            if (action == Intent.ACTION_SENDTO || action == Intent.ACTION_SEND) {
+                val scheme = it.data?.scheme?.lowercase()
+                if (scheme in setOf("sms", "smsto", "mms", "mmsto")) {
+                    val recipient = it.data?.schemeSpecificPart?.substringBefore("?")?.trim()
+                    if (!recipient.isNullOrEmpty()) {
+                        navigateToSmsAddress.value = recipient
+                    }
+                }
+                return
+            }
+
+            val navigateTo = it.getStringExtra("NAVIGATE_TO") ?: return
+            if (!SecurityUtils.isTrustedInternalIntent(this, it)) {
+                Log.w("MainActivity", "Ignored untrusted external NAVIGATE_TO intent")
+                return
+            }
+
             if (navigateTo == "alarm_trigger") {
                 val label = it.getStringExtra("ALARM_LABEL") ?: i18n(R.string.wekker)
                 val id = it.getLongExtra("ALARM_ID", -1L)
                 val isRemote = it.getStringExtra("agendaTitle") == "BERICHT VAN BEHEERDER"
                 
-                Log.d("MainActivity", "Wekker ontvangen: $label met ID: $id (Remote: $isRemote)")
+                Log.d("MainActivity", "Alarm triggered id=$id remote=$isRemote")
                 alarmTriggered.value = label
                 currentAlarmId.value = id
                 alarmIsRemote.value = isRemote

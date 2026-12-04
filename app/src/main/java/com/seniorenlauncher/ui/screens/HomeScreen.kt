@@ -49,7 +49,7 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
     }
 
     var showAppPickerFor by remember { mutableStateOf<String?>(null) }
-    var showPinDialogForSettings by remember { mutableStateOf(false) }
+    var pendingPinAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showWifiDialog by remember { mutableStateOf(false) }
     var showBluetoothDialog by remember { mutableStateOf(false) }
     var showSOSCountdown by remember { mutableStateOf(false) }
@@ -61,9 +61,26 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
         badgeCounts = badgeCounts,
         pendingMedsCount = uiState.pendingMedsCount,
         onNavigate = onNavigate,
-        onAddApp = { showAppPickerFor = "new" },
-        onAppLongClick = { id -> showAppPickerFor = id },
-        onSettingsClick = { showPinDialogForSettings = true },
+        onAddApp = {
+            if (uiState.settings.settingsLocked) {
+                pendingPinAction = { showAppPickerFor = "new" }
+            } else {
+                showAppPickerFor = "new"
+            }
+        },
+        onAppLongClick = { id ->
+            if (uiState.settings.settingsLocked) {
+                pendingPinAction = { showAppPickerFor = id }
+            } else {
+                showAppPickerFor = id
+            }
+        },
+        onSettingsClick = {
+            pendingPinAction = {
+                settingsVm.grantSessionUnlock()
+                onNavigate("settings")
+            }
+        },
         onWifiClick = { showWifiDialog = true },
         onBluetoothClick = { showBluetoothDialog = true },
         onSOSClick = { showSOSCountdown = true }
@@ -90,13 +107,14 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
         )
     }
     
-    if (showPinDialogForSettings) {
+    if (pendingPinAction != null) {
         PinDialog(
             correctPin = uiState.settings.pinCode ?: "1234",
-            onDismiss = { showPinDialogForSettings = false },
+            onDismiss = { pendingPinAction = null },
             onSuccess = { 
-                showPinDialogForSettings = false
-                onNavigate("settings")
+                val action = pendingPinAction
+                pendingPinAction = null
+                action?.invoke()
             }
         )
     }

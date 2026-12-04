@@ -33,17 +33,26 @@ import android.content.Intent
 import android.net.Uri
 import com.seniorenlauncher.data.model.*
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.util.SecurityUtils
 import com.seniorenlauncher.util.UpdateManager
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     val settings by vm.settings.collectAsState()
+    val sessionUnlocked by vm.sessionUnlocked.collectAsState()
+    DisposableEffect(Unit) {
+        onDispose { vm.revokeSessionUnlock() }
+    }
     SettingsScreenContent(
         settings = settings,
+        isSessionUnlocked = sessionUnlocked,
         onNavigate = onNavigate,
         onBack = onBack,
         onVerifyPin = { vm.verifyPin(it) },
+        onGrantSessionUnlock = { vm.grantSessionUnlock() },
+        onChangePin = { vm.setPinCode(it) },
         onUnlockSettings = { vm.unlockSettings() },
         onUpdateTheme = { vm.updateTheme(it) },
         onUpdateLayout = { vm.updateLayout(it) },
@@ -76,7 +85,10 @@ fun SettingsScreenContent(
     onToggleFallDetection: () -> Unit,
     onToggleBatteryAlert: () -> Unit,
     onToggleChargingReminder: () -> Unit,
-    onLockSettings: () -> Unit
+    onLockSettings: () -> Unit,
+    isSessionUnlocked: Boolean = false,
+    onGrantSessionUnlock: () -> Unit = {},
+    onChangePin: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -84,12 +96,22 @@ fun SettingsScreenContent(
     
     var showPinScreen by remember { mutableStateOf(false) }
     var enteredPin by remember { mutableStateOf("") }
+    var pinError by remember { mutableStateOf(false) }
+    var lockoutSeconds by remember { mutableStateOf(SecurityUtils.getPinLockoutRemainingSeconds(context)) }
+    var showChangePinDialog by remember { mutableStateOf(false) }
     
     // Update status
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var updateResult by remember { mutableStateOf<String?>(null) }
 
-    if (settings.settingsLocked && !showPinScreen) {
+    LaunchedEffect(lockoutSeconds) {
+        if (lockoutSeconds > 0) {
+            delay(1000L)
+            lockoutSeconds = SecurityUtils.getPinLockoutRemainingSeconds(context)
+        }
+    }
+
+    if (settings.settingsLocked && !isSessionUnlocked && !showPinScreen) {
         LockedSettingsScreen(
             onBack = onBack,
             onUnlockClick = { 
@@ -103,26 +125,37 @@ fun SettingsScreenContent(
     if (showPinScreen) {
         PinEntryScreen(
             pin = enteredPin,
+            hasError = pinError,
+            lockoutSeconds = lockoutSeconds,
             onPinChange = { key ->
+                if (lockoutSeconds > 0) return@PinEntryScreen
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                if (key == "⌫") {
-                    if (enteredPin.isNotEmpty()) enteredPin = enteredPin.dropLast(1)
-                } else if (enteredPin.length < 4) {
-                    enteredPin += key
-                    if (enteredPin.length == 4) {
-                        if (onVerifyPin(enteredPin)) {
-                            onUnlockSettings()
+                when (key) {
+                    "⌫" -> if (enteredPin.isNotEmpty()) enteredPin = enteredPin.dropLast(1)
+                    "OK" -> {
+                        val ok = onVerifyPin(enteredPin)
+                        val newLockout = SecurityUtils.recordPinAttempt(context, ok)
+                        if (ok) {
+                            onGrantSessionUnlock()
                             showPinScreen = false
                             enteredPin = ""
+                            pinError = false
                         } else {
                             enteredPin = ""
+                            pinError = true
+                            lockoutSeconds = newLockout
                         }
+                    }
+                    else -> if (enteredPin.length < 8) {
+                        pinError = false
+                        enteredPin += key
                     }
                 }
             },
             onCancel = { 
                 showPinScreen = false
                 enteredPin = ""
+                pinError = false
             }
         )
         return
@@ -326,6 +359,13 @@ fun SettingsScreenContent(
                 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
 
+                SettRow("🔑 " + i18n(R.string.beheerders_pin)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    showChangePinDialog = true
+                }
+
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+
                 SettRow(i18n(R.string.geavanceerde_instellingen)) {
                     // Placeholder voor toekomstige systeem-integraties
                 }
@@ -335,13 +375,19 @@ fun SettingsScreenContent(
                 Button(
                     onClick = { 
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onLockSettings() 
+                        if (settings.settingsLocked) {
+                            onUnlockSettings()
+                        } else {
+                            onLockSettings()
+                        }
                     },
                     modifier = Modifier.fillMaxWidth().height(80.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (settings.settingsLocked) Color(0xFF10B981) else Color(0xFFEF4444)
+                    ),
                     shape = RoundedCornerShape(40.dp)
                 ) {
-                    Icon(Icons.Default.Lock, null)
+                    Icon(if (settings.settingsLocked) Icons.Default.LockOpen else Icons.Default.Lock, null)
                     Spacer(Modifier.width(12.dp))
                     Text(i18n(R.string.menu_vergrendelen), fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }
@@ -389,6 +435,49 @@ fun SettingsScreenContent(
 
             Spacer(Modifier.height(60.dp))
         }
+    }
+
+    if (showChangePinDialog) {
+        var newPinInput by remember { mutableStateOf("") }
+        var newPinError by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { showChangePinDialog = false },
+            title = { Text(i18n(R.string.beheerders_pin), fontWeight = FontWeight.Black) },
+            text = {
+                OutlinedTextField(
+                    value = newPinInput,
+                    onValueChange = { value ->
+                        if (value.length <= 8 && value.all { it.isDigit() }) {
+                            newPinError = false
+                            newPinInput = value
+                        }
+                    },
+                    label = { Text("4–8 cijfers / digits") },
+                    isError = newPinError,
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                    )
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    if (SecurityUtils.isValidPinFormat(newPinInput)) {
+                        onChangePin(newPinInput)
+                        showChangePinDialog = false
+                    } else {
+                        newPinError = true
+                    }
+                }) {
+                    Text(i18n(R.string.opslaan_2))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showChangePinDialog = false }) {
+                    Text(i18n(R.string.annuleren))
+                }
+            }
+        )
     }
 }
 
@@ -468,7 +557,13 @@ fun LockedSettingsScreen(onBack: () -> Unit, onUnlockClick: () -> Unit) {
 }
 
 @Composable
-fun PinEntryScreen(pin: String, onPinChange: (String) -> Unit, onCancel: () -> Unit) {
+fun PinEntryScreen(
+    pin: String,
+    onPinChange: (String) -> Unit,
+    onCancel: () -> Unit,
+    hasError: Boolean = false,
+    lockoutSeconds: Int = 0
+) {
     Column(
         Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -476,16 +571,30 @@ fun PinEntryScreen(pin: String, onPinChange: (String) -> Unit, onCancel: () -> U
     ) {
         Text(i18n(R.string.beheerders_pin), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
         Spacer(Modifier.height(32.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            repeat(4) { i ->
-                Box(
-                    Modifier
-                        .size(28.dp)
-                        .background(
-                            if (pin.length > i) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.1f),
-                            CircleShape
-                        )
-                )
+        if (lockoutSeconds > 0) {
+            Text(
+                "${lockoutSeconds}s",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Black,
+                color = Color(0xFFEF4444)
+            )
+        } else {
+            val dotCount = maxOf(4, pin.length)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(dotCount) { i ->
+                    Box(
+                        Modifier
+                            .size(24.dp)
+                            .background(
+                                when {
+                                    hasError -> Color(0xFFEF4444)
+                                    pin.length > i -> MaterialTheme.colorScheme.primary
+                                    else -> Color.White.copy(alpha = 0.1f)
+                                },
+                                CircleShape
+                            )
+                    )
+                }
             }
         }
         Spacer(Modifier.height(48.dp))
@@ -494,23 +603,25 @@ fun PinEntryScreen(pin: String, onPinChange: (String) -> Unit, onCancel: () -> U
                 listOf("1", "2", "3"),
                 listOf("4", "5", "6"),
                 listOf("7", "8", "9"),
-                listOf("", "0", "⌫")
+                listOf("⌫", "0", "OK")
             )
             keys.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     row.forEach { key ->
-                        if (key.isEmpty()) {
-                            Spacer(Modifier.size(80.dp))
-                        } else {
-                            Surface(
-                                onClick = { onPinChange(key) },
-                                shape = CircleShape,
-                                color = Color.White.copy(alpha = 0.1f),
-                                modifier = Modifier.size(80.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(key, fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
-                                }
+                        Surface(
+                            onClick = { onPinChange(key) },
+                            enabled = lockoutSeconds == 0,
+                            shape = CircleShape,
+                            color = if (key == "OK") MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.1f),
+                            modifier = Modifier.size(80.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    key,
+                                    fontSize = if (key == "OK") 24.sp else 32.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = Color.White
+                                )
                             }
                         }
                     }

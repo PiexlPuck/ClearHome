@@ -130,10 +130,12 @@ class MessagesViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val list = mutableListOf<SmsMessage>()
-                // We use a broader match for the address to handle different formatting
-                val matchPart = address.replace(Regex("[^0-9]"), "").takeLast(9).ifEmpty { address }
-                val selection = "${Telephony.Sms.ADDRESS} LIKE ?"
-                val selectionArgs = arrayOf("%$matchPart")
+                val digits = address.filter { it.isDigit() }
+                val (selection, selectionArgs) = if (digits.length >= 9) {
+                    "${Telephony.Sms.ADDRESS} LIKE ?" to arrayOf("%${digits.takeLast(9)}")
+                } else {
+                    "${Telephony.Sms.ADDRESS} = ?" to arrayOf(address)
+                }
                 
                 val cursor = app.contentResolver.query(
                     Telephony.Sms.CONTENT_URI,
@@ -170,13 +172,18 @@ class MessagesViewModel : ViewModel() {
     private fun markAsRead(address: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val matchPart = address.replace(Regex("[^0-9]"), "").takeLast(9).ifEmpty { address }
+                val digits = address.filter { it.isDigit() }
+                val (selection, selectionArgs) = if (digits.length >= 9) {
+                    "${Telephony.Sms.ADDRESS} LIKE ? AND ${Telephony.Sms.READ} = 0" to arrayOf("%${digits.takeLast(9)}")
+                } else {
+                    "${Telephony.Sms.ADDRESS} = ? AND ${Telephony.Sms.READ} = 0" to arrayOf(address)
+                }
                 val values = ContentValues().apply { put(Telephony.Sms.READ, 1) }
                 app.contentResolver.update(
                     Telephony.Sms.CONTENT_URI,
                     values,
-                    "${Telephony.Sms.ADDRESS} LIKE ? AND ${Telephony.Sms.READ} = 0",
-                    arrayOf("%$matchPart")
+                    selection,
+                    selectionArgs
                 )
             } catch (e: Exception) {
                 Log.e("SMS_VM", "Markeren als gelezen mislukt", e)

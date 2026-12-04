@@ -85,7 +85,7 @@ class SettingsRepository(private val context: Context) {
             prefs[BATTERY_ALERT] = updated.batteryAlertEnabled
             prefs[CHARGING_REMINDER] = updated.chargingReminderEnabled
             prefs[SCAM_PROTECTION] = updated.scamProtectionEnabled
-            prefs[PIN_CODE] = updated.pinCode ?: "1234"
+            prefs[PIN_CODE] = com.seniorenlauncher.util.SecurityUtils.hashPin(updated.pinCode ?: "1234")
             prefs[SETTINGS_LOCKED] = updated.settingsLocked
             prefs[VISIBLE_APPS] = updated.visibleApps.joinToString(",")
             prefs[HAS_COMPLETED_SETUP] = updated.hasCompletedSetup
@@ -140,7 +140,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setPinCode(pin: String) {
-        context.dataStore.edit { it[PIN_CODE] = pin }
+        context.dataStore.edit { it[PIN_CODE] = com.seniorenlauncher.util.SecurityUtils.hashPin(pin) }
     }
 
     suspend fun setSettingsLocked(locked: Boolean) {

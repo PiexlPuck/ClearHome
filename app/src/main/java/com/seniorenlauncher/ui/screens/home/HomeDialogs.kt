@@ -48,6 +48,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.seniorenlauncher.util.AppLauncher
 import com.seniorenlauncher.util.InstalledApp
+import com.seniorenlauncher.util.SecurityUtils
 
 import androidx.compose.ui.tooling.preview.Preview
 import com.seniorenlauncher.ui.theme.SeniorenLauncherTheme
@@ -79,9 +80,18 @@ fun PinDialog(
     onDismiss: () -> Unit,
     onSuccess: () -> Unit
 ) {
+    val context = LocalContext.current
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
+    var lockoutSeconds by remember { mutableStateOf(SecurityUtils.getPinLockoutRemainingSeconds(context)) }
     val scrollState = rememberScrollState()
+
+    LaunchedEffect(lockoutSeconds) {
+        if (lockoutSeconds > 0) {
+            delay(1000L)
+            lockoutSeconds = SecurityUtils.getPinLockoutRemainingSeconds(context)
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -113,11 +123,11 @@ fun PinDialog(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            input.replace(Regex("."), "●").ifEmpty { " " },
-                            fontSize = 32.sp,
-                            letterSpacing = 8.sp,
+                            if (lockoutSeconds > 0) "${lockoutSeconds}s" else input.replace(Regex("."), "●").ifEmpty { " " },
+                            fontSize = if (lockoutSeconds > 0) 24.sp else 32.sp,
+                            letterSpacing = if (lockoutSeconds > 0) 2.sp else 8.sp,
                             fontWeight = FontWeight.Black,
-                            color = if (error) Color(0xFFEF4444) else Color.White
+                            color = if (error || lockoutSeconds > 0) Color(0xFFEF4444) else Color.White
                         )
                     }
                 }
@@ -151,12 +161,18 @@ fun PinDialog(
 
                                 Button(
                                     onClick = {
+                                        if (lockoutSeconds > 0) return@Button
                                         when (key) {
                                             "C" -> if (input.isNotEmpty()) input = input.dropLast(1)
                                             "OK" -> {
-                                                if (input == correctPin) onSuccess() else {
+                                                val ok = SecurityUtils.verifyPin(input, correctPin)
+                                                val newLockout = SecurityUtils.recordPinAttempt(context, ok)
+                                                if (ok) {
+                                                    onSuccess()
+                                                } else {
                                                     error = true
                                                     input = ""
+                                                    lockoutSeconds = newLockout
                                                 }
                                             }
                                             else -> {
@@ -167,6 +183,7 @@ fun PinDialog(
                                             }
                                         }
                                     },
+                                    enabled = lockoutSeconds == 0,
                                     interactionSource = interactionSource,
                                     modifier = Modifier
                                         .weight(1f)

@@ -104,9 +104,9 @@ class SOSService : Service() {
         sosContacts.forEach { contact ->
             try {
                 smsManager?.sendTextMessage(contact.phoneNumber, null, message, null, null)
-                Log.d(tag, "SOS SMS verstuurd naar ${contact.name}")
+                Log.d(tag, "SOS SMS sent")
             } catch (e: Exception) {
-                Log.e(tag, "Fout bij versturen SMS naar ${contact.name}", e)
+                Log.e(tag, "Failed to send SOS SMS", e)
             }
         }
 

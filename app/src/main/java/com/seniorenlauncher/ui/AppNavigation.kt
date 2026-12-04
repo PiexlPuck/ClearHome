@@ -1,5 +1,6 @@
 package com.seniorenlauncher.ui
 
+import android.net.Uri
 import androidx.compose.runtime.*
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
@@ -28,7 +29,7 @@ fun AppNavigation(
 
     LaunchedEffect(initialSmsAddress) {
         initialSmsAddress?.let {
-            navController.navigate("sms_detail/$it")
+            navController.navigate("sms_detail/${Uri.encode(it)}")
             onNavigatedToSms()
         }
     }

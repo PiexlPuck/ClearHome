@@ -1,12 +1,14 @@
 package com.seniorenlauncher.service
 
 import android.content.Intent
+import android.os.Build
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.util.Log
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.MainActivity
+import com.seniorenlauncher.util.SecurityUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -87,33 +89,45 @@ class SeniorInCallService : InCallService() {
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
         val handle = call.details.handle?.schemeSpecificPart ?: ""
-        Log.d(TAG, "Call added from: $handle")
+        val isIncoming = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            call.details.callDirection == Call.Details.DIRECTION_INCOMING
+        } else {
+            call.state == Call.STATE_RINGING
+        }
 
         val scope = CoroutineScope(Dispatchers.IO)
         scope.launch {
-            val db = LauncherApp.instance.database
-            val settings = LauncherApp.instance.settingsRepository.settingsFlow.first()
-            val sosContacts = db.contactDao().getSosContactsSync()
-            val isSos = sosContacts.any { it.phoneNumber.contains(handle) }
-            val blockedNumbers = db.blockedDao().getAllSync()
-            val isBlocked = blockedNumbers.any { it.phoneNumber.contains(handle) }
+            if (isIncoming) {
+                val db = LauncherApp.instance.database
+                val settings = LauncherApp.instance.settingsRepository.settingsFlow.first()
+                val sosContacts = db.contactDao().getSosContactsSync()
+                val isSos = handle.isNotBlank() && sosContacts.any {
+                    SecurityUtils.phoneNumbersMatch(this@SeniorInCallService, handle, it.phoneNumber)
+                }
+                val blockedNumbers = db.blockedDao().getAllSync()
+                val isBlocked = handle.isNotBlank() && blockedNumbers.any {
+                    SecurityUtils.phoneNumbersMatch(this@SeniorInCallService, handle, it.phoneNumber)
+                }
 
-            // 1. Check Anti-Scam Filter
-            if (settings.scamProtectionEnabled && !isSos) {
-                val contacts = db.contactDao().getAllSync()
-                val isKnown = contacts.any { it.phoneNumber.contains(handle) }
-                if (!isKnown) {
-                    Log.i(TAG, "Blocking unknown call (Scam Protection)")
+                // 1. Check Anti-Scam Filter (only for incoming calls)
+                if (settings.scamProtectionEnabled && !isSos) {
+                    val contacts = db.contactDao().getAllSync()
+                    val isKnown = handle.isNotBlank() && contacts.any {
+                        SecurityUtils.phoneNumbersMatch(this@SeniorInCallService, handle, it.phoneNumber)
+                    }
+                    if (!isKnown) {
+                        Log.i(TAG, "Blocked unknown incoming call (Scam Protection)")
+                        call.reject(false, null)
+                        return@launch
+                    }
+                }
+
+                // 2. Check Manual Blocklist (only for incoming calls)
+                if (isBlocked) {
+                    Log.i(TAG, "Blocked blacklisted incoming call")
                     call.reject(false, null)
                     return@launch
                 }
-            }
-
-            // 2. Check Manual Blocklist
-            if (isBlocked) {
-                Log.i(TAG, "Blocking blacklisted number: $handle")
-                call.reject(false, null)
-                return@launch
             }
 
             // 3. Normal call flow
@@ -125,10 +139,13 @@ class SeniorInCallService : InCallService() {
                 _callState.value = call.state
                 
                 try {
-                    val intent = Intent(this@SeniorInCallService, MainActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        putExtra("NAVIGATE_TO", "incoming_call")
-                    }
+                    val intent = SecurityUtils.signInternalIntent(
+                        this@SeniorInCallService,
+                        Intent(this@SeniorInCallService, MainActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            putExtra("NAVIGATE_TO", "incoming_call")
+                        }
+                    )
                     startActivity(intent)
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to start call UI", e)

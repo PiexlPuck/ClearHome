@@ -17,6 +17,7 @@ import com.seniorenlauncher.MainActivity
 import com.seniorenlauncher.data.model.Medication
 import com.seniorenlauncher.data.model.MedicationLog
 import com.seniorenlauncher.util.MedicationAlarmScheduler
+import com.seniorenlauncher.util.SecurityUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,25 +33,30 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
 
         if (medicationId == -1L) return
 
+        val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            val dao = LauncherApp.instance.database.medicationDao()
-            val med = dao.getById(medicationId) ?: return@launch
+            try {
+                val dao = LauncherApp.instance.database.medicationDao()
+                val med = dao.getById(medicationId) ?: return@launch
 
-            if (isEscalation) {
-                handleEscalation(ctx, med)
-                return@launch
+                if (isEscalation) {
+                    handleEscalation(ctx, med)
+                    return@launch
+                }
+
+                if (isSnooze && !med.isPending) return@launch
+
+                if (!isSnooze) {
+                    dao.update(med.copy(isPending = true))
+                    MedicationAlarmScheduler.scheduleAlarms(ctx, med)
+                    // Plan de escalatie over 1 uur
+                    scheduleEscalation(ctx, med)
+                }
+
+                showFullScreenNotification(ctx, med, label)
+            } finally {
+                pendingResult.finish()
             }
-
-            if (isSnooze && !med.isPending) return@launch
-
-            if (!isSnooze) {
-                dao.update(med.copy(isPending = true))
-                MedicationAlarmScheduler.scheduleAlarms(ctx, med)
-                // Plan de escalatie over 1 uur
-                scheduleEscalation(ctx, med)
-            }
-
-            showFullScreenNotification(ctx, med, label)
         }
     }
 
@@ -119,14 +125,17 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
 
     private fun showFullScreenNotification(ctx: Context, med: Medication, label: String) {
         val notificationId = (med.id + 5000).toInt()
-        val tapIntent = Intent(ctx, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("NAVIGATE_TO", "alarm_trigger")
-            putExtra("ALARM_LABEL", "Medicijn: ${med.name}")
-            putExtra("ALARM_ID", med.id)
-            putExtra("MED_PHOTO", med.photoUri)
-            action = "com.seniorenlauncher.MED_ALARM_${med.id}"
-        }
+        val tapIntent = SecurityUtils.signInternalIntent(
+            ctx,
+            Intent(ctx, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("NAVIGATE_TO", "alarm_trigger")
+                putExtra("ALARM_LABEL", "Medicijn: ${med.name}")
+                putExtra("ALARM_ID", med.id)
+                putExtra("MED_PHOTO", med.photoUri)
+                action = "com.seniorenlauncher.MED_ALARM_${med.id}"
+            }
+        )
         
         val pendingIntent = PendingIntent.getActivity(
             ctx, notificationId, tapIntent, 

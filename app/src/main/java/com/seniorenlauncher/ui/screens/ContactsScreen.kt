@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.QuickContact
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.ui.screens.home.PinDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -55,6 +56,7 @@ fun ContactsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel = viewModel
     val settings by settingsVm.settings.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var pendingPinProtectedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     Column(
         Modifier
@@ -107,13 +109,29 @@ fun ContactsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel = viewModel
                         contact = contact,
                         onCall = { makeCall(context, contact.phoneNumber) },
                         onToggleFavorite = {
-                            scope.launch {
-                                dao.insert(contact.copy(isSosContact = !contact.isSosContact))
+                            val action = {
+                                scope.launch {
+                                    dao.insert(contact.copy(isSosContact = !contact.isSosContact))
+                                }
+                                Unit
+                            }
+                            if (settings.settingsLocked) {
+                                pendingPinProtectedAction = action
+                            } else {
+                                action()
                             }
                         },
                         onDelete = {
-                            scope.launch {
-                                dao.delete(contact)
+                            val action = {
+                                scope.launch {
+                                    dao.delete(contact)
+                                }
+                                Unit
+                            }
+                            if (settings.settingsLocked && contact.isSosContact) {
+                                pendingPinProtectedAction = action
+                            } else {
+                                action()
                             }
                         }
                     )
@@ -146,6 +164,18 @@ fun ContactsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel = viewModel
                 }
             }
         }
+    }
+
+    if (pendingPinProtectedAction != null) {
+        PinDialog(
+            correctPin = settings.pinCode ?: "1234",
+            onDismiss = { pendingPinProtectedAction = null },
+            onSuccess = {
+                val action = pendingPinProtectedAction
+                pendingPinProtectedAction = null
+                action?.invoke()
+            }
+        )
     }
 
     if (showAddDialog) {

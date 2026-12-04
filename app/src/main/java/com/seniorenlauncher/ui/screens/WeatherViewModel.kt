@@ -17,7 +17,9 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URL
+import java.net.URLEncoder
 import java.util.*
+import kotlin.math.round
 
 class WeatherViewModel : ViewModel() {
     private val dao = LauncherApp.instance.database.weatherDao()
@@ -87,7 +89,10 @@ class WeatherViewModel : ViewModel() {
 
     private suspend fun fetchWeather(lat: Double, lon: Double) {
         withContext(Dispatchers.IO) {
-            val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,uv_index_max&timezone=auto"
+            // Round coordinates to 2 decimal places (~1.1 km) for privacy minimization before querying external weather API
+            val roundedLat = round(lat * 100.0) / 100.0
+            val roundedLon = round(lon * 100.0) / 100.0
+            val url = "https://api.open-meteo.com/v1/forecast?latitude=$roundedLat&longitude=$roundedLon&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,uv_index_max&timezone=auto"
             
             try {
                 val json = JSONObject(URL(url).readText())
@@ -204,7 +209,8 @@ class WeatherViewModel : ViewModel() {
     fun searchAndAddCity(cityName: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val url = "https://geocoding-api.open-meteo.com/v1/search?name=$cityName&count=1&language=${com.seniorenlauncher.util.LocaleHelper.saved(com.seniorenlauncher.LauncherApp.instance)}&format=json"
+                val encodedCity = URLEncoder.encode(cityName.trim(), "UTF-8")
+                val url = "https://geocoding-api.open-meteo.com/v1/search?name=$encodedCity&count=1&language=${com.seniorenlauncher.util.LocaleHelper.saved(com.seniorenlauncher.LauncherApp.instance)}&format=json"
                 val json = JSONObject(URL(url).readText())
                 json.optJSONArray("results")?.getJSONObject(0)?.let {
                     dao.insert(WeatherLocation(cityName = "${it.getString("name")} (${it.optString("country", "")})", latitude = it.getDouble("latitude"), longitude = it.getDouble("longitude")))

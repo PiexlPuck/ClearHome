@@ -44,6 +44,7 @@ import com.seniorenlauncher.service.SOSService
 import com.seniorenlauncher.service.SeniorInCallService
 import com.seniorenlauncher.util.AlarmScheduler
 import com.seniorenlauncher.util.MedicationAlarmScheduler
+import com.seniorenlauncher.util.SecurityUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -79,15 +80,20 @@ class SmsReceiver : BroadcastReceiver() {
             showNotification(context.applicationContext, address, fullBody)
         }
 
-        saveMessageToInbox(context.applicationContext, address, fullBody, timestamp)
+        saveMessageToInbox(
+            context.applicationContext,
+            address,
+            SecurityUtils.redactSensitiveSmsCommands(fullBody),
+            timestamp
+        )
     }
 
     private suspend fun handleRemoteCommand(context: Context, body: String, sender: String) {
         val dao = LauncherApp.instance.database.contactDao()
         val sosContacts = dao.getSosContactsSync()
         
-        if (!isAuthorized(sender, sosContacts)) {
-            Log.w("SmsReceiver", "Onbevoegde toegang van: $sender")
+        if (!isAuthorized(context, sender, sosContacts)) {
+            Log.w("SmsReceiver", "Unauthorized remote SMS command ignored")
             return
         }
 
@@ -163,37 +169,23 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun isAuthorized(sender: String, sosContacts: List<QuickContact>): Boolean {
+    private fun isAuthorized(context: Context, sender: String, sosContacts: List<QuickContact>): Boolean {
         if (sender.isBlank()) return false
-        
         return sosContacts.any { contact ->
-            // 1. Probeer eerst de standaard Android vergelijking (behandelt +32 vs 0032 vaak goed)
-            if (PhoneNumberUtils.compare(sender, contact.phoneNumber)) return@any true
-            
-            // 2. Handmatige normalisatie fallback (voor 04... vs +324... vs 00324...)
-            val cleanSender = normalizeNumber(sender)
-            val cleanContact = normalizeNumber(contact.phoneNumber)
-            
-            // Vergelijk de laatste 9 cijfers (uniek genoeg voor BE/NL mobiel en vast)
-            cleanSender.length >= 9 && cleanContact.length >= 9 && 
-                    cleanSender.takeLast(9) == cleanContact.takeLast(9)
+            SecurityUtils.phoneNumbersMatch(context, sender, contact.phoneNumber)
         }
     }
 
-    private fun normalizeNumber(number: String): String {
-        return number.replace(Regex("[^0-9]"), "") // Verwijder alles behalve cijfers
-            .replaceFirst("^00", "")               // Vervang 00 door niets
-            .replaceFirst("^32", "")               // Verwijder landcode BE
-            .replaceFirst("^31", "")               // Verwijder landcode NL
-            .replaceFirst("^33", "")               // Verwijder landcode FR
-            .replaceFirst("^49", "")               // Verwijder landcode DE
-            .replaceFirst("^0", "")                // Verwijder leidende nul
+    private fun isTurnOnCommand(command: String): Boolean {
+        val upper = command.uppercase()
+        return (upper.contains("AAN") || upper.contains("ON")) &&
+            !upper.contains("UIT") && !upper.contains("OFF")
     }
 
     private fun processWifi(context: Context, command: String): String {
         return try {
             val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            val turnOn = command.contains("AAN")
+            val turnOn = isTurnOnCommand(command)
             @Suppress("DEPRECATION")
             wifiManager.isWifiEnabled = turnOn
             if (turnOn) "✅ WiFi AAN" else "✅ WiFi UIT"
@@ -207,7 +199,7 @@ class SmsReceiver : BroadcastReceiver() {
         return try {
             val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
             val adapter = btManager.adapter
-            val turnOn = command.contains("AAN")
+            val turnOn = isTurnOnCommand(command)
             @Suppress("DEPRECATION")
             if (turnOn) adapter.enable() else adapter.disable()
             if (turnOn) "✅ BT AAN" else "✅ BT UIT"
@@ -216,7 +208,7 @@ class SmsReceiver : BroadcastReceiver() {
 
     private fun processSilentMode(context: Context, command: String): String {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val turnOn = command.contains("AAN")
+        val turnOn = isTurnOnCommand(command)
         am.ringerMode = if (turnOn) AudioManager.RINGER_MODE_SILENT else AudioManager.RINGER_MODE_NORMAL
         return if (turnOn) "✅ Stil-modus AAN" else "✅ Stil-modus UIT"
     }
@@ -270,7 +262,7 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private suspend fun processScamProtection(command: String): String {
-        val turnOn = command.contains("AAN")
+        val turnOn = isTurnOnCommand(command)
         LauncherApp.instance.settingsRepository.updateSettings { it.copy(scamProtectionEnabled = turnOn) }
         return if (turnOn) "✅ Anti-Scam AAN" else "✅ Anti-Scam UIT"
     }
@@ -335,14 +327,17 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private fun processForceSos(context: Context): String {
-        context.startService(Intent(context, SOSService::class.java))
+        ContextCompat.startForegroundService(context, Intent(context, SOSService::class.java))
         return "✅ SOS Procedure GEFORCEERD"
     }
 
     private fun processRestart(context: Context): String {
-        val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
+        val intent = SecurityUtils.signInternalIntent(
+            context,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+        )
         context.startActivity(intent)
         // Optioneel: Na korte delay proces killen voor echt schone lei
         Handler(Looper.getMainLooper()).postDelayed({
@@ -436,10 +431,14 @@ class SmsReceiver : BroadcastReceiver() {
         val streams = listOf(AudioManager.STREAM_RING, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_MUSIC, AudioManager.STREAM_ALARM)
         for (s in streams) { try { audioManager.setStreamVolume(s, audioManager.getStreamMaxVolume(s), 0) } catch (e: Exception) {} }
         if (command.contains("LAUN_ZOEK")) {
-            context.startActivity(Intent(context, MainActivity::class.java).apply { 
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("NAVIGATE_TO", "alarm_trigger"); putExtra("ALARM_LABEL", "TELEFOON ZOEKEN") 
-            })
+            val searchIntent = SecurityUtils.signInternalIntent(
+                context,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra("NAVIGATE_TO", "alarm_trigger"); putExtra("ALARM_LABEL", "TELEFOON ZOEKEN")
+                }
+            )
+            context.startActivity(searchIntent)
             return "✅ Zoeken gestart"
         }
         return "✅ Volume MAX"
@@ -544,30 +543,39 @@ class SmsReceiver : BroadcastReceiver() {
     private fun processPopupMessage(context: Context, body: String): String {
         val msg = body.substringAfter(" ", "").trim()
         if (msg.isEmpty()) return "❌ #BERICHT [Tekst]"
-        context.startActivity(Intent(context, MainActivity::class.java).apply { 
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("NAVIGATE_TO", "alarm_trigger"); putExtra("ALARM_LABEL", msg); putExtra("isAgendaEvent", true); putExtra("agendaTitle", "BERICHT VAN BEHEERDER")
-        })
+        val popupIntent = SecurityUtils.signInternalIntent(
+            context,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("NAVIGATE_TO", "alarm_trigger"); putExtra("ALARM_LABEL", msg); putExtra("isAgendaEvent", true); putExtra("agendaTitle", "BERICHT VAN BEHEERDER")
+            }
+        )
+        context.startActivity(popupIntent)
         return "✅ Bericht gestuurd"
     }
 
     private fun processPing(context: Context): String {
-        context.startActivity(Intent(context, MainActivity::class.java).apply { 
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("NAVIGATE_TO", "alarm_trigger"); putExtra("ALARM_LABEL", "ALLES GOED? KLIK OP BEGREPEN."); putExtra("isAgendaEvent", true); putExtra("agendaTitle", "WELZIJNS-CHECK")
-        })
+        val pingIntent = SecurityUtils.signInternalIntent(
+            context,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("NAVIGATE_TO", "alarm_trigger"); putExtra("ALARM_LABEL", "ALLES GOED? KLIK OP BEGREPEN."); putExtra("isAgendaEvent", true); putExtra("agendaTitle", "WELZIJNS-CHECK")
+            }
+        )
+        context.startActivity(pingIntent)
         return "✅ Check gestart"
     }
 
     private suspend fun processLockSettings(body: String): String {
-        val lock = !body.uppercase().contains("UIT")
+        val upper = body.uppercase()
+        val lock = !upper.contains("UIT") && !upper.contains("OFF")
         LauncherApp.instance.settingsRepository.setSettingsLocked(lock)
         return if (lock) "✅ Instellingen DICHT" else "✅ Instellingen OPEN"
     }
 
     private suspend fun processChangePin(body: String): String {
-        val newPin = body.substringAfter("#PIN").trim()
-        if (newPin.length < 4) return "❌ Minimaal 4 cijfers"
+        val newPin = body.substringAfter("#PIN").trim().removeSurrounding("[", "]").trim()
+        if (!SecurityUtils.isValidPinFormat(newPin)) return "❌ Gebruik 4-8 cijfers"
         LauncherApp.instance.settingsRepository.setPinCode(newPin)
         return "✅ PIN gewijzigd"
     }
@@ -673,7 +681,10 @@ class SmsReceiver : BroadcastReceiver() {
 
     private fun showNotification(context: Context, address: String, body: String) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val intent = Intent(context, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP; putExtra("NAVIGATE_TO", "sms"); putExtra("SMS_ADDRESS", address) }
+        val intent = SecurityUtils.signInternalIntent(
+            context,
+            Intent(context, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP; putExtra("NAVIGATE_TO", "sms"); putExtra("SMS_ADDRESS", address) }
+        )
         val pi = PendingIntent.getActivity(context, address.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = NotificationCompat.Builder(context, LauncherApp.CH_SMS).setSmallIcon(android.R.drawable.stat_notify_chat).setContentTitle(address).setContentText(body).setPriority(NotificationCompat.PRIORITY_MAX).setAutoCancel(true).setContentIntent(pi)
         nm.notify(address.hashCode(), builder.build())

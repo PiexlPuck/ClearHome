@@ -23,7 +23,7 @@ class LauncherApp : Application() {
         // direct zichtbaar zijn in het hoofdscherm (verschillende processen)
         database = Room.databaseBuilder(this, LauncherDatabase::class.java, "senioren_launcher.db")
             .enableMultiInstanceInvalidation()
-            .fallbackToDestructiveMigration()
+            .fallbackToDestructiveMigrationOnDowngrade(true)
             .build()
         
         settingsRepository = SettingsRepository(this)

@@ -15,6 +15,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.seniorenlauncher.LauncherApp
+import com.seniorenlauncher.util.SecurityUtils
 import kotlinx.coroutines.*
 import kotlin.math.sqrt
 
@@ -61,10 +62,13 @@ class FallDetectionService : Service(), SensorEventListener {
     private fun onFall() {
         (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator).vibrate(VibrationEffect.createWaveform(longArrayOf(0,500,200,500),-1))
         
-        val intent = Intent(this, com.seniorenlauncher.MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra("NAVIGATE_TO", "fall_detected")
-        }
+        val intent = SecurityUtils.signInternalIntent(
+            this,
+            Intent(this, com.seniorenlauncher.MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                putExtra("NAVIGATE_TO", "fall_detected")
+            }
+        )
         startActivity(intent)
     }
     override fun onDestroy() { sensorMgr.unregisterListener(this); scope.cancel(); super.onDestroy() }
