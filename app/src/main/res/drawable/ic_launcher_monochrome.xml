@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- House silhouette with arched doorway cutout (even-odd) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M51.5,27.8 L27.8,47.5 C26.2,48.8 26,50.8 27.3,52.2 C28.2,53.2 29.5,53.5 31,53.5 L33,53.5 L33,75 C33,77.8 35.2,80 38,80 L70,80 C72.8,80 75,77.8 75,75 L75,53.5 L77,53.5 C78.5,53.5 79.8,53.2 80.7,52.2 C82,50.8 81.8,48.8 80.2,47.5 L56.5,27.8 C55,26.6 53,26.6 51.5,27.8 Z M43,80 L43,64 A11,11 0 0 1 65,64 L65,80 Z" />
+
+    <!-- Solid heart inside the doorway cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,73.5 C54,73.5 47.5,69.2 47.5,64.8 C47.5,62.6 49.2,61 51.2,61 C52.5,61 53.5,61.7 54,62.7 C54.5,61.7 55.5,61 56.8,61 C58.8,61 60.5,62.6 60.5,64.8 C60.5,69.2 54,73.5 54,73.5 Z" />
+</vector>
