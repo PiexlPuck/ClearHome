@@ -37,6 +37,10 @@ class SettingsRepository(private val context: Context) {
         val STEPS_TODAY = intPreferencesKey("steps_today")
         val LAST_SENSOR_VALUE = floatPreferencesKey("last_sensor_value")
         val LAST_STEPS_UPDATE_DAY = intPreferencesKey("last_steps_update_day")
+        val APP_ORDER = stringPreferencesKey("app_order")
+        val TILE_COLORS = stringPreferencesKey("tile_colors")
+        val SHOW_SOS_BAR = booleanPreferencesKey("show_sos_bar")
+        val CONFIRM_SPEED_DIAL_CALL = booleanPreferencesKey("confirm_speed_dial_call")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -68,7 +72,18 @@ class SettingsRepository(private val context: Context) {
             hasCompletedSetup = prefs[HAS_COMPLETED_SETUP] ?: false,
             privacyAccepted = prefs[PRIVACY_ACCEPTED] ?: false,
             userPhoneNumber = prefs[USER_PHONE_NUMBER],
-            stepsToday = if (currentDay == lastUpdateDay) (prefs[STEPS_TODAY] ?: 0) else 0
+            stepsToday = if (currentDay == lastUpdateDay) (prefs[STEPS_TODAY] ?: 0) else 0,
+            appOrder = prefs[APP_ORDER]?.split(",")?.filter { it.isNotEmpty() } ?: emptyList(),
+            tileColors = prefs[TILE_COLORS]?.let { jsonStr ->
+                try {
+                    val json = JSONObject(jsonStr)
+                    val map = mutableMapOf<String, Long>()
+                    json.keys().forEach { key -> map[key] = json.getLong(key) }
+                    map
+                } catch (e: Exception) { emptyMap<String, Long>() }
+            } ?: emptyMap(),
+            showSosBar = prefs[SHOW_SOS_BAR] ?: true,
+            confirmSpeedDialCall = prefs[CONFIRM_SPEED_DIAL_CALL] ?: false
         )
     }
 
@@ -91,6 +106,10 @@ class SettingsRepository(private val context: Context) {
             prefs[HAS_COMPLETED_SETUP] = updated.hasCompletedSetup
             prefs[PRIVACY_ACCEPTED] = updated.privacyAccepted
             if (updated.userPhoneNumber != null) prefs[USER_PHONE_NUMBER] = updated.userPhoneNumber
+            prefs[APP_ORDER] = updated.appOrder.joinToString(",")
+            prefs[TILE_COLORS] = JSONObject(updated.tileColors.mapValues { it.value }).toString()
+            prefs[SHOW_SOS_BAR] = updated.showSosBar
+            prefs[CONFIRM_SPEED_DIAL_CALL] = updated.confirmSpeedDialCall
         }
     }
 
@@ -165,6 +184,24 @@ class SettingsRepository(private val context: Context) {
             if (number == null) it.remove(USER_PHONE_NUMBER)
             else it[USER_PHONE_NUMBER] = number
         }
+    }
+
+    suspend fun setAppOrder(order: List<String>) {
+        context.dataStore.edit { it[APP_ORDER] = order.joinToString(",") }
+    }
+
+    suspend fun setTileColors(colors: Map<String, Long>) {
+        val json = JSONObject()
+        colors.forEach { (k, v) -> json.put(k, v) }
+        context.dataStore.edit { it[TILE_COLORS] = json.toString() }
+    }
+
+    suspend fun setShowSosBar(show: Boolean) {
+        context.dataStore.edit { it[SHOW_SOS_BAR] = show }
+    }
+
+    suspend fun setConfirmSpeedDialCall(confirm: Boolean) {
+        context.dataStore.edit { it[CONFIRM_SPEED_DIAL_CALL] = confirm }
     }
 
     suspend fun updateSteps(sensorValue: Float) {

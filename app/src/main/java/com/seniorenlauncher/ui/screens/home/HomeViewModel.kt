@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.AppSettings
+import com.seniorenlauncher.data.model.QuickContact
 import com.seniorenlauncher.data.model.WeatherData
 import com.seniorenlauncher.data.model.ALL_APPS
 import com.seniorenlauncher.util.AppLauncher
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.ui.graphics.Color
@@ -15,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 data class HomeState(
     val settings: AppSettings = AppSettings(),
     val allVisibleApps: List<HomeApp> = emptyList(),
+    val speedDialContacts: List<QuickContact> = emptyList(),
     val weatherData: WeatherData? = null,
     val pendingMedsCount: Int = 0
 )
@@ -22,18 +25,21 @@ data class HomeState(
 class HomeViewModel : ViewModel() {
     private val repository = LauncherApp.instance.settingsRepository
     private val medicationDao = LauncherApp.instance.database.medicationDao()
+    private val contactDao = LauncherApp.instance.database.contactDao()
 
     private val _weatherData = MutableStateFlow<WeatherData?>(null)
     
     val state: StateFlow<HomeState> = combine(
         repository.settingsFlow,
         _weatherData,
-        medicationDao.getPending()
-    ) { settings, weather, pendingMeds ->
+        medicationDao.getPending(),
+        contactDao.getAll()
+    ) { settings, weather, pendingMeds, contacts ->
         HomeState(
             settings = settings,
             weatherData = weather,
             pendingMedsCount = pendingMeds.size,
+            speedDialContacts = contacts,
             allVisibleApps = calculateVisibleApps(settings, weather)
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeState())
@@ -46,28 +52,71 @@ class HomeViewModel : ViewModel() {
             .map { id ->
                 val pkg = settings.appMappings[id] ?: ""
                 val info = AppLauncher.getAppInfo(context, pkg)
+                val customColor = settings.tileColors[id]
                 HomeApp(
                     id = id,
                     name = info?.name ?: "App",
                     emoji = null,
                     icon = info?.icon,
                     vectorIcon = null,
-                    color = Color(0xFF718096)
+                    color = if (customColor != null) Color(customColor) else Color(0xFF718096)
                 )
             }
 
-        val visibleStandardApps = ALL_APPS.filter { it.id in settings.visibleApps || it.id == "settings" || it.id == "wifi" || it.id == "bluetooth" }.map { 
-            HomeApp(
-                id = it.id,
-                name = it.name,
-                emoji = if (it.id == "weather" && weatherData != null) getHomeWeatherEmoji(weatherData.iconUrl) else it.emoji,
-                icon = null,
-                vectorIcon = if (it.id == "bluetooth") Icons.Default.Bluetooth else null,
-                color = Color(it.color),
-                weatherOverlay = if (it.id == "weather" && weatherData != null) "${weatherData.temp.toInt()}°" else null
-            )
+        val visibleStandardApps = ALL_APPS
+            .filter { it.id in settings.visibleApps || it.id == "settings" }
+            .map {
+                val customColor = settings.tileColors[it.id]
+                HomeApp(
+                    id = it.id,
+                    name = it.name,
+                    emoji = if (it.id == "weather" && weatherData != null) getHomeWeatherEmoji(weatherData.iconUrl) else it.emoji,
+                    icon = null,
+                    vectorIcon = if (it.id == "bluetooth") Icons.Default.Bluetooth else null,
+                    color = if (customColor != null) Color(customColor) else Color(it.color),
+                    weatherOverlay = if (it.id == "weather" && weatherData != null) "${weatherData.temp.toInt()}°" else null
+                )
+            }
+
+        val combined = (visibleStandardApps + mappedApps).distinctBy { it.id }
+        if (settings.appOrder.isEmpty()) return combined
+
+        val orderIndex = settings.appOrder.withIndex().associate { (i, id) -> id to i }
+        return combined.sortedWith(
+            compareBy<HomeApp> { orderIndex[it.id] ?: Int.MAX_VALUE }
+        )
+    }
+
+    fun saveSpeedDialContact(contact: QuickContact) {
+        viewModelScope.launch {
+            val toSave = if (contact.id == 0L) {
+                val nextOrder = (state.value.speedDialContacts.maxOfOrNull { it.sortOrder } ?: -1) + 1
+                contact.copy(sortOrder = nextOrder)
+            } else {
+                contact
+            }
+            contactDao.insert(toSave)
         }
-        return (visibleStandardApps + mappedApps).distinctBy { it.id }
+    }
+
+    fun deleteSpeedDialContact(contact: QuickContact) {
+        viewModelScope.launch {
+            contactDao.delete(contact)
+        }
+    }
+
+    fun moveSpeedDialContact(contactId: Long, delta: Int) {
+        viewModelScope.launch {
+            val current = state.value.speedDialContacts.toMutableList()
+            val idx = current.indexOfFirst { it.id == contactId }
+            if (idx == -1) return@launch
+            val newIdx = (idx + delta).coerceIn(0, current.lastIndex)
+            if (newIdx == idx) return@launch
+            val moved = current.removeAt(idx)
+            current.add(newIdx, moved)
+            val reindexed = current.mapIndexed { index, c -> c.copy(sortOrder = index) }
+            contactDao.updateAll(reindexed)
+        }
     }
 
     fun setWeatherData(data: WeatherData?) {

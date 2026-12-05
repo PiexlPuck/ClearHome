@@ -572,4 +572,24 @@
     <string name="bluetooth_2">Bluetooth</string>
     <string name="sos">SOS</string>
     <string name="instellingen_2">Settings</string>
+    <string name="home_tab_apps">Apps</string>
+    <string name="home_tab_speed_dial">Speed Dial</string>
+    <string name="snelkies_contact_toevoegen">Add Contact</string>
+    <string name="snelkies_leeg_hint">Tap + to add your favorite contacts for one-button calling.</string>
+    <string name="kies_uit_telefooncontacten">Pick from Phone Contacts</string>
+    <string name="tegel_aanpassen">Customize tile</string>
+    <string name="verplaats_eerder">Earlier</string>
+    <string name="verplaats_later">Later</string>
+    <string name="tegel_kleur">Tile color</string>
+    <string name="standaard_kleur">Reset to default color</string>
+    <string name="verberg_van_startscherm">Hide from Home</string>
+    <string name="verwijder_bevestig_titel">Remove \'%1$s\'?</string>
+    <string name="verwijder_sos_waarschuwing">Warning: this is also an SOS contact. Removing it will also remove it from your SOS list.</string>
+    <string name="bel_bevestig_titel">Call %1$s?</string>
+    <string name="bel_nu">CALL NOW</string>
+    <string name="toon_sos_balk">Show bottom SOS button</string>
+    <string name="bevestig_snelkies_bellen">Confirm before Speed Dial call</string>
+    <string name="contact_bewerken">Edit contact</string>
+    <string name="foto_verwijderen">Remove photo</string>
+    <string name="symbool_kiezen">Or pick an icon</string>
 </resources>

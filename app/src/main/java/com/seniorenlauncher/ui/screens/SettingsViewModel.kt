@@ -145,6 +145,60 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
+    fun moveAppTile(appId: String, currentOrderedIds: List<String>, delta: Int) {
+        viewModelScope.launch {
+            val list = currentOrderedIds.toMutableList()
+            val idx = list.indexOf(appId)
+            if (idx == -1) return@launch
+            val newIdx = (idx + delta).coerceIn(0, list.lastIndex)
+            if (newIdx == idx) return@launch
+            val item = list.removeAt(idx)
+            list.add(newIdx, item)
+            repository.setAppOrder(list)
+        }
+    }
+
+    fun setTileColor(appId: String, color: Long?) {
+        viewModelScope.launch {
+            val updated = settings.value.tileColors.toMutableMap()
+            if (color == null) updated.remove(appId) else updated[appId] = color
+            repository.setTileColors(updated)
+        }
+    }
+
+    fun removeOrHideAppTile(appId: String) {
+        if (appId == "settings") return
+        viewModelScope.launch {
+            val visible = settings.value.visibleApps.toMutableSet()
+            visible.remove(appId)
+            repository.setVisibleApps(visible)
+
+            if (appId.startsWith("mapped_")) {
+                val mappings = settings.value.appMappings.toMutableMap()
+                mappings.remove(appId)
+                repository.setAppMappings(mappings)
+            }
+
+            val order = settings.value.appOrder.toMutableList()
+            if (order.remove(appId)) {
+                repository.setAppOrder(order)
+            }
+
+            val colors = settings.value.tileColors.toMutableMap()
+            if (colors.remove(appId) != null) {
+                repository.setTileColors(colors)
+            }
+        }
+    }
+
+    fun toggleShowSosBar() {
+        viewModelScope.launch { repository.setShowSosBar(!settings.value.showSosBar) }
+    }
+
+    fun toggleConfirmSpeedDialCall() {
+        viewModelScope.launch { repository.setConfirmSpeedDialCall(!settings.value.confirmSpeedDialCall) }
+    }
+
     fun lockSettings() {
         _sessionUnlocked.value = false
         viewModelScope.launch { repository.setSettingsLocked(true) }

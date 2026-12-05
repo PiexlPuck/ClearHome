@@ -572,4 +572,24 @@
     <string name="bluetooth_2">Bluetooth</string>
     <string name="sos">SOS</string>
     <string name="instellingen_2">Instellingen</string>
+    <string name="home_tab_apps">Apps</string>
+    <string name="home_tab_speed_dial">Snelkiezen</string>
+    <string name="snelkies_contact_toevoegen">Contact toevoegen</string>
+    <string name="snelkies_leeg_hint">Tik op + om uw favoriete contacten toe te voegen voor bellen met 1 druk op de knop.</string>
+    <string name="kies_uit_telefooncontacten">Kies uit telefooncontacten</string>
+    <string name="tegel_aanpassen">Tegel aanpassen</string>
+    <string name="verplaats_eerder">Eerder</string>
+    <string name="verplaats_later">Later</string>
+    <string name="tegel_kleur">Tegelkleur</string>
+    <string name="standaard_kleur">Standaardkleur herstellen</string>
+    <string name="verberg_van_startscherm">Verberg van startscherm</string>
+    <string name="verwijder_bevestig_titel">\'%1$s\' verwijderen?</string>
+    <string name="verwijder_sos_waarschuwing">Let op: dit is ook een SOS-contact. Verwijderen haalt dit contact ook uit uw SOS-lijst.</string>
+    <string name="bel_bevestig_titel">%1$s bellen?</string>
+    <string name="bel_nu">NU BELLEN</string>
+    <string name="toon_sos_balk">SOS-knop onderaan tonen</string>
+    <string name="bevestig_snelkies_bellen">Bevestigen voor snelkies-gesprek</string>
+    <string name="contact_bewerken">Contact bewerken</string>
+    <string name="foto_verwijderen">Foto verwijderen</string>
+    <string name="symbool_kiezen">Of kies een symbool</string>
 </resources>

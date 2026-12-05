@@ -18,8 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.*
@@ -29,6 +32,8 @@ import com.seniorenlauncher.ui.components.*
 import com.seniorenlauncher.ui.screens.home.*
 import com.seniorenlauncher.ui.theme.SeniorenLauncherTheme
 import com.seniorenlauncher.util.AppLauncher
+import com.seniorenlauncher.util.CallHelper
+import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -51,6 +56,10 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
     }
 
     var showAppPickerFor by remember { mutableStateOf<String?>(null) }
+    var editingAppId by remember { mutableStateOf<String?>(null) }
+    var editingContactId by remember { mutableStateOf<Long?>(null) }
+    var showAddContactDialog by remember { mutableStateOf(false) }
+    var confirmCallContact by remember { mutableStateOf<QuickContact?>(null) }
     var pendingPinAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showWifiDialog by remember { mutableStateOf(false) }
     var showBluetoothDialog by remember { mutableStateOf(false) }
@@ -59,6 +68,7 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
     HomeScreenContent(
         settings = uiState.settings,
         allVisibleApps = uiState.allVisibleApps,
+        speedDialContacts = uiState.speedDialContacts,
         activeNotificationsCount = activeNotifications.size,
         badgeCounts = badgeCounts,
         pendingMedsCount = uiState.pendingMedsCount,
@@ -72,9 +82,30 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
         },
         onAppLongClick = { id ->
             if (uiState.settings.settingsLocked) {
-                pendingPinAction = { showAppPickerFor = id }
+                pendingPinAction = { editingAppId = id }
             } else {
-                showAppPickerFor = id
+                editingAppId = id
+            }
+        },
+        onContactClick = { contact ->
+            if (uiState.settings.confirmSpeedDialCall) {
+                confirmCallContact = contact
+            } else {
+                CallHelper.placeDirectCall(context, contact.phoneNumber)
+            }
+        },
+        onContactLongClick = { contact ->
+            if (uiState.settings.settingsLocked) {
+                pendingPinAction = { editingContactId = contact.id }
+            } else {
+                editingContactId = contact.id
+            }
+        },
+        onAddContact = {
+            if (uiState.settings.settingsLocked) {
+                pendingPinAction = { showAddContactDialog = true }
+            } else {
+                showAddContactDialog = true
             }
         },
         onSettingsClick = {
@@ -103,9 +134,87 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
                 showAppPickerFor = null
             },
             onRemove = {
-                settingsVm.updateVisibleApps(uiState.settings.visibleApps - pickerAppId)
+                settingsVm.removeOrHideAppTile(pickerAppId)
                 showAppPickerFor = null
             }
+        )
+    }
+
+    editingAppId?.let { appId ->
+        val orderedIds = uiState.allVisibleApps.map { it.id }
+        val currentIndex = orderedIds.indexOf(appId)
+        val app = uiState.allVisibleApps.getOrNull(currentIndex)
+        if (app != null) {
+            TileOptionsDialog(
+                appName = app.name,
+                appId = app.id,
+                currentColor = uiState.settings.tileColors[app.id],
+                canMoveEarlier = currentIndex > 0,
+                canMoveLater = currentIndex in 0 until orderedIds.lastIndex,
+                onMoveEarlier = { settingsVm.moveAppTile(app.id, orderedIds, -1) },
+                onMoveLater = { settingsVm.moveAppTile(app.id, orderedIds, +1) },
+                onColorSelected = { color -> settingsVm.setTileColor(app.id, color) },
+                onHideOrRemove = {
+                    settingsVm.removeOrHideAppTile(app.id)
+                    editingAppId = null
+                },
+                onDismiss = { editingAppId = null }
+            )
+        } else {
+            editingAppId = null
+        }
+    }
+
+    if (showAddContactDialog) {
+        SpeedDialEditorDialog(
+            existing = null,
+            canMoveEarlier = false,
+            canMoveLater = false,
+            onMoveEarlier = {},
+            onMoveLater = {},
+            onSave = { contact ->
+                homeVm.saveSpeedDialContact(contact)
+                showAddContactDialog = false
+            },
+            onDelete = null,
+            onDismiss = { showAddContactDialog = false }
+        )
+    }
+
+    editingContactId?.let { contactId ->
+        val contacts = uiState.speedDialContacts
+        val currentIdx = contacts.indexOfFirst { it.id == contactId }
+        val contact = contacts.getOrNull(currentIdx)
+        if (contact != null) {
+            SpeedDialEditorDialog(
+                existing = contact,
+                canMoveEarlier = currentIdx > 0,
+                canMoveLater = currentIdx in 0 until contacts.lastIndex,
+                onMoveEarlier = { homeVm.moveSpeedDialContact(contact.id, -1) },
+                onMoveLater = { homeVm.moveSpeedDialContact(contact.id, +1) },
+                onSave = { updated ->
+                    homeVm.saveSpeedDialContact(updated)
+                    editingContactId = null
+                },
+                onDelete = {
+                    homeVm.deleteSpeedDialContact(contact)
+                    editingContactId = null
+                },
+                onDismiss = { editingContactId = null }
+            )
+        } else {
+            editingContactId = null
+        }
+    }
+
+    confirmCallContact?.let { contact ->
+        CallConfirmDialog(
+            contact = contact,
+            onConfirm = {
+                confirmCallContact = null
+                CallHelper.placeDirectCall(context, contact.phoneNumber)
+            },
+            onDismiss = { confirmCallContact = null }
         )
     }
     
@@ -146,18 +255,23 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
 fun HomeScreenContent(
     settings: AppSettings,
     allVisibleApps: List<HomeApp>,
+    speedDialContacts: List<QuickContact>,
     activeNotificationsCount: Int,
     badgeCounts: Map<String, Int>,
     pendingMedsCount: Int,
     onNavigate: (String) -> Unit,
     onAddApp: () -> Unit,
     onAppLongClick: (String) -> Unit,
+    onContactClick: (QuickContact) -> Unit,
+    onContactLongClick: (QuickContact) -> Unit,
+    onAddContact: () -> Unit,
     onSettingsClick: () -> Unit,
     onWifiClick: () -> Unit,
     onBluetoothClick: () -> Unit,
     onSOSClick: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     
     // --- Dynamic Layout Logic ---
     val cols = when (settings.layout) {
@@ -172,25 +286,29 @@ fun HomeScreenContent(
         LayoutType.GRID_3x4 -> 12
     }
 
-    // Bereken het totaal aantal items inclusief de i18n(R.string.toevoegen) knop
-    val totalItemsCount = allVisibleApps.size + 1
-    val pageCount = max(1, ceil(totalItemsCount.toDouble() / appsPerPage.toDouble()).toInt())
-    val pagerState = rememberPagerState(pageCount = { pageCount })
+    val appPageCount = max(1, ceil((allVisibleApps.size + 1).toDouble() / appsPerPage.toDouble()).toInt())
+    val speedDialPageCount = max(1, ceil((speedDialContacts.size + 1).toDouble() / appsPerPage.toDouble()).toInt())
+    val totalPageCount = appPageCount + speedDialPageCount
+    val pagerState = rememberPagerState(pageCount = { totalPageCount })
+    val isSpeedDialSection = pagerState.currentPage >= appPageCount
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            // Fixed SOS Button at bottom
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
-                    .navigationBarsPadding()
-            ) {
-                HomeSOSButton(
-                    onClick = onSOSClick
-                )
+            if (settings.showSosBar) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                        .navigationBarsPadding()
+                ) {
+                    HomeSOSButton(
+                        onClick = onSOSClick
+                    )
+                }
+            } else {
+                Spacer(Modifier.navigationBarsPadding())
             }
         }
     ) { innerPadding ->
@@ -205,6 +323,18 @@ fun HomeScreenContent(
                 onNotificationsClick = { onNavigate("notifications") }
             )
 
+            // Big Apps / Speed Dial Switcher Tabs
+            HomeModeSwitcher(
+                isSpeedDial = isSpeedDialSection,
+                speedDialCount = speedDialContacts.size,
+                onSelectApps = {
+                    scope.launch { pagerState.animateScrollToPage(0) }
+                },
+                onSelectSpeedDial = {
+                    scope.launch { pagerState.animateScrollToPage(appPageCount) }
+                }
+            )
+
             // Status Card: Alleen nog voor Medicijnen
             if (pendingMedsCount > 0) {
                 HomeStatusCard(
@@ -213,7 +343,7 @@ fun HomeScreenContent(
                 )
             }
 
-            // App Grid Pager with adaptive tile sizing
+            // Unified Apps + Speed Dial Pager with adaptive tile sizing
             BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
@@ -232,76 +362,127 @@ fun HomeScreenContent(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     pageSpacing = 24.dp
                 ) { pageIndex ->
-                    val startIdx = pageIndex * appsPerPage
+                    if (pageIndex < appPageCount) {
+                        val startIdx = pageIndex * appsPerPage
 
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(cols),
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(gap),
-                        horizontalArrangement = Arrangement.spacedBy(gap)
-                    ) {
-                        // Apps voor deze pagina
-                        val endIdx = Math.min(startIdx + appsPerPage, allVisibleApps.size)
-                        if (startIdx < allVisibleApps.size) {
-                            val pageApps = allVisibleApps.subList(startIdx, endIdx)
-                            items(pageApps) { app ->
-                                BigButton(
-                                    emoji = app.emoji,
-                                    icon = app.icon,
-                                    vectorIcon = app.vectorIcon,
-                                    label = app.name,
-                                    color = app.color,
-                                    small = settings.layout == LayoutType.GRID_3x4,
-                                    heightOverride = tileH,
-                                    badge = if (app.id == "sms" || app.id == "phone") {
-                                        NotificationListener.getBadgeCountByAppId(app.id, settings.appMappings, badgeCounts)
-                                    } else 0,
-                                    weatherText = app.weatherOverlay,
-                                    onClick = {
-                                        when {
-                                            app.id == "camera" -> AppLauncher.openSystemCamera(context)
-                                            app.id == "wifi" -> onWifiClick()
-                                            app.id == "bluetooth" -> onBluetoothClick()
-                                            app.id == "remote_support" -> onNavigate("remote_support")
-                                            app.id == "settings" -> onSettingsClick()
-                                            app.id.startsWith("mapped_") -> {
-                                                val pkg = settings.appMappings[app.id]
-                                                if (pkg != null) AppLauncher.launchApp(context, pkg)
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(cols),
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(gap),
+                            horizontalArrangement = Arrangement.spacedBy(gap)
+                        ) {
+                            val endIdx = Math.min(startIdx + appsPerPage, allVisibleApps.size)
+                            if (startIdx < allVisibleApps.size) {
+                                val pageApps = allVisibleApps.subList(startIdx, endIdx)
+                                items(pageApps, key = { it.id }) { app ->
+                                    BigButton(
+                                        emoji = app.emoji,
+                                        icon = app.icon,
+                                        vectorIcon = app.vectorIcon,
+                                        label = app.name,
+                                        color = app.color,
+                                        small = settings.layout == LayoutType.GRID_3x4,
+                                        heightOverride = tileH,
+                                        badge = if (app.id == "sms" || app.id == "phone") {
+                                            NotificationListener.getBadgeCountByAppId(app.id, settings.appMappings, badgeCounts)
+                                        } else 0,
+                                        weatherText = app.weatherOverlay,
+                                        onClick = {
+                                            when {
+                                                app.id == "camera" -> AppLauncher.openSystemCamera(context)
+                                                app.id == "wifi" -> onWifiClick()
+                                                app.id == "bluetooth" -> onBluetoothClick()
+                                                app.id == "remote_support" -> onNavigate("remote_support")
+                                                app.id == "settings" -> onSettingsClick()
+                                                app.id.startsWith("mapped_") -> {
+                                                    val pkg = settings.appMappings[app.id]
+                                                    if (pkg != null) AppLauncher.launchApp(context, pkg)
+                                                }
+                                                else -> onNavigate(app.id)
                                             }
-                                            else -> onNavigate(app.id)
-                                        }
-                                    },
-                                    onLongClick = {
-                                        if (app.id != "settings" && app.id != "wifi" && app.id != "bluetooth") {
-                                            onAppLongClick(app.id)
-                                        }
-                                    }
-                                )
+                                        },
+                                        onLongClick = { onAppLongClick(app.id) }
+                                    )
+                                }
+                            }
+
+                            val addBtnIdx = allVisibleApps.size
+                            val start = startIdx
+                            val limit = startIdx + appsPerPage
+
+                            if (addBtnIdx in start until limit) {
+                                item {
+                                    BigButton(
+                                        emoji = "➕",
+                                        label = i18n(R.string.toevoegen),
+                                        color = Color(0xFF718096),
+                                        small = settings.layout == LayoutType.GRID_3x4,
+                                        heightOverride = tileH,
+                                        onClick = onAddApp
+                                    )
+                                }
                             }
                         }
+                    } else {
+                        val dialPage = pageIndex - appPageCount
+                        val startIdx = dialPage * appsPerPage
 
-                        // Voeg de Toevoegen knop toe als we op de juiste pagina zijn
-                        val addBtnIdx = allVisibleApps.size
-                        val start = startIdx
-                        val limit = startIdx + appsPerPage
-
-                        if (addBtnIdx in start until limit) {
-                            item {
-                                BigButton(
-                                    emoji = "➕",
-                                    label = i18n(R.string.toevoegen),
-                                    color = Color(0xFF718096),
-                                    small = settings.layout == LayoutType.GRID_3x4,
-                                    heightOverride = tileH,
-                                    onClick = onAddApp
+                        Column(Modifier.fillMaxSize()) {
+                            if (speedDialContacts.isEmpty() && dialPage == 0) {
+                                Text(
+                                    text = i18n(R.string.snelkies_leeg_hint),
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFCBD5E1),
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 8.dp, vertical = 10.dp)
                                 )
+                            }
+
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(cols),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(gap),
+                                horizontalArrangement = Arrangement.spacedBy(gap)
+                            ) {
+                                val endIdx = Math.min(startIdx + appsPerPage, speedDialContacts.size)
+                                if (startIdx < speedDialContacts.size) {
+                                    val pageContacts = speedDialContacts.subList(startIdx, endIdx)
+                                    items(pageContacts, key = { "contact_${it.id}" }) { contact ->
+                                        SpeedDialTile(
+                                            contact = contact,
+                                            heightOverride = tileH,
+                                            small = settings.layout == LayoutType.GRID_3x4,
+                                            onClick = { onContactClick(contact) },
+                                            onLongClick = { onContactLongClick(contact) }
+                                        )
+                                    }
+                                }
+
+                                val addContactIdx = speedDialContacts.size
+                                val start = startIdx
+                                val limit = startIdx + appsPerPage
+                                if (addContactIdx in start until limit) {
+                                    item {
+                                        BigButton(
+                                            emoji = "➕",
+                                            label = i18n(R.string.snelkies_contact_toevoegen),
+                                            color = Color(0xFF10B981),
+                                            small = settings.layout == LayoutType.GRID_3x4,
+                                            heightOverride = tileH,
+                                            onClick = onAddContact
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
 
-            if (pageCount > 1) {
+            if (totalPageCount > 1) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -309,14 +490,19 @@ fun HomeScreenContent(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    repeat(pageCount) { idx ->
+                    repeat(totalPageCount) { idx ->
                         val active = pagerState.currentPage == idx
+                        val dotColor = when {
+                            active && idx >= appPageCount -> Color(0xFF10B981)
+                            active -> Color(0xFF6366F1)
+                            else -> Color.White.copy(alpha = 0.3f)
+                        }
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 4.dp)
                                 .size(if (active) 10.dp else 7.dp)
                                 .background(
-                                    color = if (active) Color(0xFF6366F1) else Color.White.copy(alpha = 0.3f),
+                                    color = dotColor,
                                     shape = CircleShape
                                 )
                         )
@@ -337,12 +523,16 @@ fun PreviewHomeScreen() {
                 visibleApps = setOf("phone", "sms", "camera", "photos", "meds", "weather", "wifi")
             ),
             allVisibleApps = emptyList(),
+            speedDialContacts = emptyList(),
             activeNotificationsCount = 2,
             badgeCounts = mapOf("sms" to 1),
             pendingMedsCount = 1,
             onNavigate = {},
             onAddApp = {},
             onAppLongClick = {},
+            onContactClick = {},
+            onContactLongClick = {},
+            onAddContact = {},
             onSettingsClick = {},
             onWifiClick = {},
             onBluetoothClick = {},

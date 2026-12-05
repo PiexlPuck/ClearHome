@@ -25,7 +25,11 @@ data class AppSettings(
     val hasCompletedSetup: Boolean = false,
     val privacyAccepted: Boolean = false,
     val userPhoneNumber: String? = null,
-    val stepsToday: Int = 0
+    val stepsToday: Int = 0,
+    val appOrder: List<String> = emptyList(),
+    val tileColors: Map<String, Long> = emptyMap(),
+    val showSosBar: Boolean = true,
+    val confirmSpeedDialCall: Boolean = false
 )
 
 @Entity(tableName = "contacts")

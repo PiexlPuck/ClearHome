@@ -64,6 +64,8 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         onToggleFallDetection = { vm.toggleFallDetection() },
         onToggleBatteryAlert = { vm.toggleBatteryAlert() },
         onToggleChargingReminder = { vm.toggleChargingReminder() },
+        onToggleShowSosBar = { vm.toggleShowSosBar() },
+        onToggleConfirmSpeedDialCall = { vm.toggleConfirmSpeedDialCall() },
         onLockSettings = { vm.lockSettings() }
     )
 }
@@ -86,6 +88,8 @@ fun SettingsScreenContent(
     onToggleBatteryAlert: () -> Unit,
     onToggleChargingReminder: () -> Unit,
     onLockSettings: () -> Unit,
+    onToggleShowSosBar: () -> Unit = {},
+    onToggleConfirmSpeedDialCall: () -> Unit = {},
     isSessionUnlocked: Boolean = false,
     onGrantSessionUnlock: () -> Unit = {},
     onChangePin: (String) -> Unit = {}
@@ -245,6 +249,16 @@ fun SettingsScreenContent(
                 SettToggle(i18n(R.string.automatische_nachtmodus), settings.nightModeAuto) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleNightMode() 
+                }
+
+                SettToggle(i18n(R.string.toon_sos_balk), settings.showSosBar) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleShowSosBar()
+                }
+
+                SettToggle(i18n(R.string.bevestig_snelkies_bellen), settings.confirmSpeedDialCall) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleConfirmSpeedDialCall()
                 }
             }
 
@@ -671,7 +685,9 @@ fun SettingsScreenPreview() {
             onToggleFallDetection = {},
             onToggleBatteryAlert = {},
             onToggleChargingReminder = {},
-            onLockSettings = {}
+            onLockSettings = {},
+            onToggleShowSosBar = {},
+            onToggleConfirmSpeedDialCall = {}
         )
     }
 }
