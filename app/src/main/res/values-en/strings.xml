@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Senior Launcher</string>
+    <string name="app_name">ClearHome</string>
     <string name="sos_emergency">SOS EMERGENCY</string>
     <string name="call">Call</string>
     <string name="messages">Messages</string>
@@ -9,14 +9,14 @@
     <string name="contacts">Contacts</string>
     <string name="back">Back</string>
     <string name="privacy_title">Privacy &amp; GDPR</string>
-    <string name="privacy_gent_support">Supported for Seniors in Ghent</string>
+    <string name="privacy_gent_support">Designed for clarity and safety</string>
     <string name="gdpr_compliant">GDPR Compliant</string>
     <string name="privacy_promise_title">Our Promise</string>
-    <string name="privacy_promise_desc">Senioren Launcher is designed with privacy as its foundation. In cooperation with digital inclusion initiatives in Ghent, we guarantee that your data stays local.</string>
+    <string name="privacy_promise_desc">ClearHome is designed with privacy as its foundation. Your contacts, messages, and emergency details stay locally on this device.</string>
     <string name="privacy_processing_title">Data Processing</string>
     <string name="privacy_processing_desc">• No Cloud: Your data stays on this device.\n• SMS Management: Only authorised caregivers.\n• No Tracking: No ads or analytics.</string>
     <string name="privacy_rights_title">Your Rights</string>
     <string name="privacy_rights_desc">You have full control. You can remove administrators directly and all data is erased when the app is uninstalled.</string>
     <string name="privacy_accept">I AGREE</string>
-    <string name="privacy_version_label">Version 0.8.9 - Senioren Ghent Project</string>
+    <string name="privacy_version_label">Version 1.0.0 - ClearHome (GPL-3.0)</string>
 </resources>

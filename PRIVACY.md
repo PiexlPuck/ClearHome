@@ -1,25 +1,25 @@
-# Privacybeleid — Senioren Launcher (v0.8.8)
+# Privacy Policy — ClearHome (v1.0.0)
 
-## Samenvatting
-Senioren Launcher is ontworpen met een "Privacy by Design" aanpak. Wij beheren **geen eigen servers** en verzamelen **geen enkele** vorm van analytics of gebruikersprofielen.
+## Summary
+ClearHome is designed with a **Privacy by Design** approach. We operate **no external backend servers** and collect **no analytics, ads, or user profiles**.
 
-- ❌ **Geen analytics of trackers**: We houden niet bij hoe u de app gebruikt.
-- ❌ **Geen advertenties**: De app bevat geen reclame of commerciële SDK's.
-- ❌ **Geen cloud-back-up van gevoelige gegevens**: Cloud-back-up (`allowBackup="false"`) en apparaatextractie zijn uitgeschakeld voor uw lokale database (contacten, medicatie, medische noodinfo) en gehashte beheerders-PIN.
-- ❌ **Geen data verkoop**: Er wordt nooit data gedeeld met commerciële partijen.
-- ✅ **Open Source**: De broncode is volledig transparant en controleerbaar.
+- **No analytics or trackers:** We do not track how you use the app.
+- **No advertising:** The app contains no ads or commercial tracking SDKs.
+- **No cloud backup of sensitive data:** Android cloud backup (`allowBackup="false"`) and device-to-device data extraction are disabled for your local database (contacts, medications, emergency medical info) and hashed admin PIN.
+- **No data sales:** Data is never shared with commercial third parties.
+- **Open Source (GPL-3.0):** The full source code is publicly verifiable on GitHub.
 
-## Data Minimalisatie & Externe Diensten (HTTPS)
-In het kader van samenwerking met lokale overheden (zoals de stad **Gent**) en zorginstellingen hanteren wij strikte dataminimalisatie:
-1. **Weeradvies (`api.open-meteo.com`)**: Om lokaal weer- en veiligheidsadvies te tonen, worden gps-coördinaten vóór verzending afgerond op 2 decimalen (~1,1 km stadsniveau) zodat uw exacte woonadres nooit wordt gedeeld.
-2. **Beveiligingsupdates (`api.github.com`)**: De app controleert via HTTPS op nieuwe officiële releases op GitHub en verifieert pakketnaam, versie en handtekening vóór installatie.
-3. **Internetradio (`radio-browser.info` & publieke omroepstreams)**: Alleen gebruikt wanneer u zelf radiozenders zoekt of beluistert.
+## Data Minimization & External Services (HTTPS)
+ClearHome only connects to the internet for explicit user-facing features, using HTTPS:
+1. **Weather & Safety Advice (`api.open-meteo.com`):** GPS coordinates are rounded to 2 decimal places (~1.1 km city-level accuracy) before sending so your exact home address is never shared.
+2. **Security Updates (`api.github.com`):** Checks for official releases at `PiexlPuck/senioren-launcher` over HTTPS and verifies package name, version, SHA-256 digest, and signing certificate before installing.
+3. **Internet Radio (`radio-browser.info` & public station streams):** Only used when you search for or play radio stations.
 
-## Externe Communicatie (SMS)
-De app reageert alleen op SMS-commando's van door u ingestelde vertrouwde SOS-contactpersonen (met landcode-bewuste E.164 nummercontrole). Gevoelige codes zoals `#PIN` worden automatisch gemaskeerd in het SMS-postvak en lokaal opgeslagen met een gesalte SHA-256 hash.
+## External Communication (SMS)
+Remote caregiver commands only respond to trusted SOS contacts that you explicitly configure (with country-code-aware E.164 phone matching). Sensitive codes such as `#PIN` are masked in the SMS inbox and stored locally using a salted SHA-256 hash.
 
-## GDPR Compliance
-Gebruikers hebben volledige controle over hun gegevens en kunnen alle lokaal opgeslagen gegevens op elk moment wissen door de app te verwijderen of de opslag van de app te wissen in de Android-instellingen.
+## Your Rights & Data Deletion
+All personal data stays locally on your device. You have full control and can permanently erase all data at any time by clearing the app's storage in Android Settings or uninstalling ClearHome.
 
 ---
-*Dit project is ontwikkeld om de digitale kloof voor senioren te verkleinen met respect voor hun privacy.*
+*ClearHome is free and open-source software (GPL-3.0), based on [Senioren Launcher](https://github.com/cma58/senioren-launcher).*

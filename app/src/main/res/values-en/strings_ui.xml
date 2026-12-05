@@ -323,11 +323,11 @@
     <string name="geavanceerde_instellingen">🛠️ Advanced Settings</string>
     <string name="menu_vergrendelen">LOCK MENU</string>
     <string name="over_privacy">ℹ️ About &amp; Privacy</string>
-    <string name="senioren_launcher_is_een_open">Senioren Launcher is an open-source initiative to promote digital inclusion, with special attention to the needs of seniors in Ghent. We fully respect your privacy.</string>
+    <string name="senioren_launcher_is_een_open">ClearHome is an open-source launcher (GPL-3.0, based on Senioren Launcher) designed to make smartphones clear, safe, and easy to use. We fully respect your privacy.</string>
     <string name="privacy_avg_details">🛡️ Privacy &amp; GDPR Details</string>
     <string name="waardering">❤️ Appreciation</string>
-    <string name="dit_is_een_open_source">This is an open-source project built with love for our elderly. Your support helps cover the costs and keep improving the app.</string>
-    <string name="steun_het_project">SUPPORT THE PROJECT</string>
+    <string name="dit_is_een_open_source">ClearHome is free and open-source software under the GNU GPL-3.0 license. View the source code and updates on GitHub.</string>
+    <string name="steun_het_project">VIEW ON GITHUB</string>
     <string name="instellingen_vergrendeld">Settings Locked</string>
     <string name="dit_menu_is_beveiligd_om">This menu is protected to prevent settings from being changed by accident.</string>
     <string name="pincode_invoeren">ENTER PIN CODE</string>
@@ -493,7 +493,7 @@
     <string name="de_app_zal_hierna_om">The app will then ask for permission to call this number.</string>
     <string name="de_telefoon_veilig_maken">Making the phone safe</string>
     <string name="standaard_apps">Default Apps</string>
-    <string name="we_maken_de_senioren_launcher">We are making Senioren Launcher your permanent helper for calls and messages. Tap the red boxes.</string>
+    <string name="we_maken_de_senioren_launcher">We are making ClearHome your permanent helper for calls and messages. Tap the red boxes.</string>
     <string name="stel_de_launcher_in_als">Set the launcher as the default for Home, Phone and SMS to guarantee stability.</string>
     <string name="s_1_basis_scherm">1. Home screen</string>
     <string name="startscherm_home">Home screen (Home)</string>
@@ -549,7 +549,7 @@
     <string name="om_uur_2">at %1$s %2$s</string>
     <string name="u_heeft_een_afspraak_voor">You have an appointment for %1$s %2$s.</string>
     <string name="medicijn">Medicine</string>
-    <string name="let_op_uw_familielid_heeft">WARNING: Your family member has not yet checked off the medicine \'%1$s\' (%2$s) from an hour ago in Senioren Launcher.</string>
+    <string name="let_op_uw_familielid_heeft">WARNING: Your family member has not yet checked off the medicine \'%1$s\' (%2$s) from an hour ago in ClearHome.</string>
     <string name="tijd_voor_medicijnen">💊 TIME FOR MEDICINE</string>
     <string name="neem_nu_in">Take now: %1$s (%2$s)</string>
     <string name="valdetectie_actief">Fall detection active</string>
@@ -562,7 +562,7 @@
     <string name="rustdesk_niet_gevonden">RustDesk not found</string>
     <string name="kan_wifi_instellingen_niet_openen">Cannot open Wi-Fi settings</string>
     <string name="kan_bluetooth_instellingen_niet_openen">Cannot open Bluetooth settings</string>
-    <string name="senioren_launcher_veiligheidsupdate">Senioren Launcher Security Update</string>
+    <string name="senioren_launcher_veiligheidsupdate">ClearHome Security Update</string>
     <string name="nieuwe_beveiligde_versie">New secure version %1$s</string>
     <string name="bellen">Call</string>
     <string name="camera_2">Camera</string>

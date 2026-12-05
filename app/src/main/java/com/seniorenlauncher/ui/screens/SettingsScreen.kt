@@ -420,14 +420,14 @@ fun SettingsScreenContent(
                 Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.paypal.com/donate/?business=amine.chtaiti@gmail.com&no_recurring=0&currency_code=EUR"))
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/PiexlPuck/senioren-launcher"))
                         context.startActivity(intent)
                     },
                     modifier = Modifier.fillMaxWidth().height(80.dp),
                     shape = RoundedCornerShape(40.dp),
                     colors = ButtonDefaults.filledTonalButtonColors()
                 ) {
-                    Icon(Icons.Default.VolunteerActivism, null) // VolunteerActivism acts as a nice "heart in hand" icon
+                    Icon(Icons.Default.VolunteerActivism, null)
                     Spacer(Modifier.width(12.dp))
                     Text(i18n(R.string.steun_het_project), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }

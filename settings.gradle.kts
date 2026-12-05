@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SeniorenLauncher"
+rootProject.name = "ClearHome"
 include(":app")

@@ -31,7 +31,7 @@ class UpdateManager(private val context: Context) {
         private const val PREFS_NAME = "update_security_prefs"
         private const val KEY_PENDING_DOWNLOAD_ID = "pending_download_id"
         private const val KEY_EXPECTED_SHA256 = "expected_sha256"
-        const val UPDATE_APK_FILENAME = "senioren-launcher-update.apk"
+        const val UPDATE_APK_FILENAME = "clearhome-update.apk"
 
         private val ALLOWED_HOSTS = setOf(
             "github.com",

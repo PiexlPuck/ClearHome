@@ -12,7 +12,6 @@
         <domain includeSubdomains="true">githubusercontent.com</domain>
         <domain includeSubdomains="true">open-meteo.com</domain>
         <domain includeSubdomains="true">radio-browser.info</domain>
-        <domain includeSubdomains="true">paypal.com</domain>
         <domain includeSubdomains="true">google.com</domain>
     </domain-config>
 </network-security-config>

@@ -9,11 +9,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.seniorenlauncher"
+        applicationId = "com.clearhome.launcher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.8.9"
+        versionCode = 17
+        versionName = "1.0.0"
     }
 
     signingConfigs {

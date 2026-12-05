@@ -323,11 +323,11 @@
     <string name="geavanceerde_instellingen">🛠️ Geavanceerde Instellingen</string>
     <string name="menu_vergrendelen">MENU VERGRENDELEN</string>
     <string name="over_privacy">ℹ️ Over &amp; Privacy</string>
-    <string name="senioren_launcher_is_een_open">Senioren Launcher is een open-source initiatief om digitale inclusie te bevorderen, met speciale aandacht voor de noden van senioren in Gent. Wij respecteren uw privacy volledig.</string>
+    <string name="senioren_launcher_is_een_open">ClearHome is een open-source launcher (GPL-3.0, gebaseerd op Senioren Launcher) die smartphones eenvoudig, leesbaar en veilig maakt voor senioren. Uw privacy staat altijd voorop.</string>
     <string name="privacy_avg_details">🛡️ Privacy &amp; AVG Details</string>
     <string name="waardering">❤️ Waardering</string>
-    <string name="dit_is_een_open_source">Dit is een open-source project gebouwd met liefde voor onze ouderen. Uw steun helpt bij het dekken van de kosten en het verder verbeteren van de app.</string>
-    <string name="steun_het_project">STEUN HET PROJECT</string>
+    <string name="dit_is_een_open_source">ClearHome is gratis en open-source onder de GNU GPL-3.0-licentie. Bekijk de broncode en updates op GitHub.</string>
+    <string name="steun_het_project">BEKIJK OP GITHUB</string>
     <string name="instellingen_vergrendeld">Instellingen Vergrendeld</string>
     <string name="dit_menu_is_beveiligd_om">Dit menu is beveiligd om te voorkomen dat instellingen per ongeluk worden gewijzigd.</string>
     <string name="pincode_invoeren">PINCODE INVOEREN</string>
@@ -493,7 +493,7 @@
     <string name="de_app_zal_hierna_om">De app zal hierna om toestemming vragen om dit nummer te mogen bellen.</string>
     <string name="de_telefoon_veilig_maken">De telefoon veilig maken</string>
     <string name="standaard_apps">Standaard Apps</string>
-    <string name="we_maken_de_senioren_launcher">We maken de Senioren Launcher uw vaste hulp voor bellen en berichten. Klik op de rode vakken.</string>
+    <string name="we_maken_de_senioren_launcher">We maken ClearHome uw vaste hulp voor bellen en berichten. Klik op de rode vakken.</string>
     <string name="stel_de_launcher_in_als">Stel de launcher in als standaard for Home, Telefoon en SMS om de stabiliteit te garanderen.</string>
     <string name="s_1_basis_scherm">1. Basis scherm</string>
     <string name="startscherm_home">Startscherm (Home)</string>
@@ -549,7 +549,7 @@
     <string name="om_uur_2">om %1$s uur %2$s</string>
     <string name="u_heeft_een_afspraak_voor">U heeft een afspraak voor %1$s %2$s.</string>
     <string name="medicijn">Medicijn</string>
-    <string name="let_op_uw_familielid_heeft">LET OP: Uw familielid heeft het medicijn \'%1$s\' (%2$s) van een uur geleden nog niet afgevinkt in de Senioren Launcher.</string>
+    <string name="let_op_uw_familielid_heeft">LET OP: Uw familielid heeft het medicijn \'%1$s\' (%2$s) van een uur geleden nog niet afgevinkt in ClearHome.</string>
     <string name="tijd_voor_medicijnen">💊 TIJD VOOR MEDICIJNEN</string>
     <string name="neem_nu_in">Neem nu in: %1$s (%2$s)</string>
     <string name="valdetectie_actief">Valdetectie actief</string>
@@ -562,7 +562,7 @@
     <string name="rustdesk_niet_gevonden">RustDesk niet gevonden</string>
     <string name="kan_wifi_instellingen_niet_openen">Kan wifi-instellingen niet openen</string>
     <string name="kan_bluetooth_instellingen_niet_openen">Kan bluetooth-instellingen niet openen</string>
-    <string name="senioren_launcher_veiligheidsupdate">Senioren Launcher Veiligheidsupdate</string>
+    <string name="senioren_launcher_veiligheidsupdate">ClearHome Veiligheidsupdate</string>
     <string name="nieuwe_beveiligde_versie">Nieuwe beveiligde versie %1$s</string>
     <string name="bellen">Bellen</string>
     <string name="camera_2">Camera</string>

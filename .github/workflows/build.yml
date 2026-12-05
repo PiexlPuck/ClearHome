@@ -62,17 +62,17 @@ jobs:
         KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
       run: |
         ./gradlew assembleRelease
-        cp app/build/outputs/apk/release/app-release.apk senioren-launcher-v${VERSION_NAME}.apk
-        sha256sum senioren-launcher-v${VERSION_NAME}.apk > senioren-launcher-v${VERSION_NAME}.apk.sha256
-        echo "APK_PATH=senioren-launcher-v${VERSION_NAME}.apk" >> $GITHUB_ENV
+        cp app/build/outputs/apk/release/app-release.apk clearhome-v${VERSION_NAME}.apk
+        sha256sum clearhome-v${VERSION_NAME}.apk > clearhome-v${VERSION_NAME}.apk.sha256
+        echo "APK_PATH=clearhome-v${VERSION_NAME}.apk" >> $GITHUB_ENV
 
     - name: Verify Release R8 Build & Build Fallback APK
       if: steps.signing_check.outputs.has_signing != 'true'
       run: |
         ./gradlew assembleRelease assembleDebug
-        cp app/build/outputs/apk/debug/app-debug.apk senioren-launcher-v${VERSION_NAME}.apk
-        sha256sum senioren-launcher-v${VERSION_NAME}.apk > senioren-launcher-v${VERSION_NAME}.apk.sha256
-        echo "APK_PATH=senioren-launcher-v${VERSION_NAME}.apk" >> $GITHUB_ENV
+        cp app/build/outputs/apk/debug/app-debug.apk clearhome-v${VERSION_NAME}.apk
+        sha256sum clearhome-v${VERSION_NAME}.apk > clearhome-v${VERSION_NAME}.apk.sha256
+        echo "APK_PATH=clearhome-v${VERSION_NAME}.apk" >> $GITHUB_ENV
 
     - name: Clean Up Temporary Keystore
       if: always()
@@ -82,7 +82,7 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: v${{ env.VERSION_NAME }}
-        name: Release ${{ env.VERSION_NAME }}
+        name: ClearHome v${{ env.VERSION_NAME }}
         draft: false
         prerelease: false
         generate_release_notes: true

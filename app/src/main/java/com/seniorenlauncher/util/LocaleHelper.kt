@@ -7,7 +7,7 @@ object LocaleHelper {
     private const val PREFS = "locale_prefs"
     private const val KEY = "language"
     private const val CHOSEN = "chosen"
-    const val DEFAULT = "nl"
+    const val DEFAULT = "en"
 
     fun setLocale(ctx: Context, lang: String): Context {
         val locale = Locale(lang); Locale.setDefault(locale)
@@ -37,10 +37,10 @@ object LocaleHelper {
         else -> "nl-NL"
     }
 
-    /** Volledig vertaalde talen aangeboden in de setup-wizard. */
+    /** Fully translated languages offered in the setup wizard. */
     val SETUP_LANGUAGES = linkedMapOf(
-        "nl" to "Nederlands",
-        "en" to "English"
+        "en" to "English",
+        "nl" to "Nederlands"
     )
 
     val SUPPORTED = mapOf("nl" to "Nederlands","fr" to "Français","de" to "Deutsch","en" to "English","tr" to "Türkçe","ar" to "العربية")
