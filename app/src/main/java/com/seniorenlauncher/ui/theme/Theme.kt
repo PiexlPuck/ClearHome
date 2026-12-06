@@ -1,13 +1,17 @@
 package com.seniorenlauncher.ui.theme
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
+import androidx.core.view.WindowCompat
 import com.seniorenlauncher.data.model.AppTheme
 
 val LightColors = lightColorScheme(
@@ -131,6 +135,19 @@ fun SeniorenLauncherTheme(
         density = currentDensity.density,
         fontScale = (currentDensity.fontScale * scaleFactor).coerceAtMost(1.8f)
     )
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                val controller = WindowCompat.getInsetsController(window, view)
+                val isLight = appTheme == AppTheme.LIGHT
+                controller.isAppearanceLightStatusBars = isLight
+                controller.isAppearanceLightNavigationBars = isLight
+            }
+        }
+    }
 
     CompositionLocalProvider(LocalDensity provides customDensity) {
         MaterialTheme(

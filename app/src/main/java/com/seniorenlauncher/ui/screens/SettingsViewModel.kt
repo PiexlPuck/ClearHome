@@ -22,8 +22,11 @@ import kotlinx.coroutines.launch
 class SettingsViewModel : ViewModel() {
     private val repository = LauncherApp.instance.settingsRepository
 
+    val settingsState: StateFlow<AppSettings?> = repository.settingsFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     val settings: StateFlow<AppSettings> = repository.settingsFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
     private val _sessionUnlocked = MutableStateFlow(false)
     val sessionUnlocked: StateFlow<Boolean> = _sessionUnlocked.asStateFlow()

@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,6 +42,8 @@ class MainActivity : ComponentActivity() {
     private var navigateToIncomingCall = mutableStateOf(false)
     private var navigateToWeatherAfterAlarm = mutableStateOf(false)
     private var fallDetectedTriggered = mutableStateOf(false)
+    private var returnHomeTrigger = mutableIntStateOf(0)
+    private var currentRouteState = mutableStateOf<String?>("home")
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(com.seniorenlauncher.util.LocaleHelper.setLocale(newBase, com.seniorenlauncher.util.LocaleHelper.saved(newBase)))
@@ -66,8 +69,8 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // Predictive Back support: do not intercept if there's no custom UI showing
-                if (alarmTriggered.value == null) {
+                // Consume back on active alarms or while on the Home screen so the launcher never closes to blank
+                if (alarmTriggered.value == null && currentRouteState.value != "home") {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
                     isEnabled = true
@@ -77,7 +80,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val settingsVm: SettingsViewModel = viewModel()
-            val settings by settingsVm.settings.collectAsState()
+            val loadedSettings by settingsVm.settingsState.collectAsState()
+            val settings = loadedSettings ?: com.seniorenlauncher.data.model.AppSettings()
             
             val triggerLabel by alarmTriggered
             val alarmId by currentAlarmId
@@ -89,8 +93,6 @@ class MainActivity : ComponentActivity() {
             val isFallDetected by fallDetectedTriggered
             
             val currentCall by SeniorInCallService.currentCall.collectAsState()
-            
-            var currentRoute by remember { mutableStateOf<String?>(null) }
 
             // Auto-update check bij opstarten
             LaunchedEffect(Unit) {
@@ -146,7 +148,9 @@ class MainActivity : ComponentActivity() {
                                 navigateToWeatherAfterAlarm.value = true
                             }
                         )
-                    } else if (!settings.hasCompletedSetup) {
+                    } else if (loadedSettings == null) {
+                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+                    } else if (!loadedSettings!!.hasCompletedSetup) {
                         SetupWizardScreen(
                             onFinished = { settingsVm.completeSetup() },
                             settingsVm = settingsVm
@@ -163,10 +167,11 @@ class MainActivity : ComponentActivity() {
                                     initialSmsAddress = smsAddress,
                                     initialIncomingCall = showIncomingCall || (currentCall != null && currentCall?.state == Call.STATE_RINGING),
                                     initialWeatherNav = shouldNavToWeather,
+                                    returnHomeTrigger = returnHomeTrigger.intValue,
                                     onNavigatedToSms = { navigateToSmsAddress.value = null },
                                     onNavigatedToCall = { navigateToIncomingCall.value = false },
                                     onNavigatedToWeather = { navigateToWeatherAfterAlarm.value = false },
-                                    onRouteChanged = { currentRoute = it }
+                                    onRouteChanged = { currentRouteState.value = it }
                                 )
                             }
                         }
@@ -207,6 +212,10 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         intent?.let {
             val action = it.action
+            if (action == Intent.ACTION_MAIN && it.hasCategory(Intent.CATEGORY_HOME)) {
+                returnHomeTrigger.intValue++
+                return
+            }
             if (action == Intent.ACTION_SENDTO || action == Intent.ACTION_SEND) {
                 val scheme = it.data?.scheme?.lowercase()
                 if (scheme in setOf("sms", "smsto", "mms", "mmsto")) {

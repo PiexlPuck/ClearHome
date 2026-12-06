@@ -13,12 +13,19 @@ fun AppNavigation(
     initialSmsAddress: String? = null,
     initialIncomingCall: Boolean = false,
     initialWeatherNav: Boolean = false,
+    returnHomeTrigger: Int = 0,
     onNavigatedToSms: () -> Unit = {},
     onNavigatedToCall: () -> Unit = {},
     onNavigatedToWeather: () -> Unit = {},
     onRouteChanged: (String?) -> Unit = {}
 ) {
     val navController = rememberNavController()
+
+    LaunchedEffect(returnHomeTrigger) {
+        if (returnHomeTrigger > 0) {
+            navController.popBackStack("home", inclusive = false)
+        }
+    }
 
     LaunchedEffect(navController) {
         navController.currentBackStackEntryFlow.collect { entry ->

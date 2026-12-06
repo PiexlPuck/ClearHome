@@ -13,6 +13,7 @@ import com.seniorenlauncher.data.model.AppSettings
 import com.seniorenlauncher.data.model.QuickContact
 import com.seniorenlauncher.data.model.WeatherData
 import com.seniorenlauncher.util.AppLauncher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -44,7 +45,8 @@ class HomeViewModel : ViewModel() {
             speedDialContacts = contacts,
             allVisibleApps = calculateVisibleApps(settings, weather)
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeState())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, HomeState())
 
     private fun calculateVisibleApps(settings: AppSettings, weatherData: WeatherData?): List<HomeApp> {
         val context = LauncherApp.instance.applicationContext

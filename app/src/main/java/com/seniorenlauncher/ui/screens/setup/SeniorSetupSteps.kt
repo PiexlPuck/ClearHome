@@ -139,7 +139,7 @@ fun SeniorColorsStep(onNext: () -> Unit, settingsVm: SettingsViewModel) {
             
             SeniorThemeCard(i18n(R.string.warm_licht_thema), AppTheme.LIGHT, settings.theme == AppTheme.LIGHT) { settingsVm.updateTheme(AppTheme.LIGHT) }
             Spacer(Modifier.height(16.dp))
-            SeniorThemeCard(i18n(R.string.klassiek_zacht), AppTheme.CLASSIC, settings.theme == AppTheme.CLASSIC) { settingsVm.updateTheme(AppTheme.CLASSIC) }
+            SeniorThemeCard(i18n(R.string.donkere_modus), AppTheme.CLASSIC, settings.theme == AppTheme.CLASSIC) { settingsVm.updateTheme(AppTheme.CLASSIC) }
             Spacer(Modifier.height(16.dp))
             SeniorThemeCard(i18n(R.string.hoog_contrast_fel), AppTheme.HIGH_CONTRAST, settings.theme == AppTheme.HIGH_CONTRAST) { settingsVm.updateTheme(AppTheme.HIGH_CONTRAST) }
             Spacer(Modifier.height(16.dp))

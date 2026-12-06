@@ -604,4 +604,7 @@
     <string name="menu_ontgrendelen">MENU ONTGRENDELEN</string>
     <string name="niet_verbonden_wifi_sub">Geen actief wifi-netwerk verbonden</string>
     <string name="stel_eerst_pin_in">Stel eerst een pincode (4–8 cijfers) in voordat u vergrendelt</string>
+    <string name="donkere_modus">Donkere modus</string>
+    <string name="licht_thema">Licht</string>
+    <string name="donker_thema">Donker</string>
 </resources>

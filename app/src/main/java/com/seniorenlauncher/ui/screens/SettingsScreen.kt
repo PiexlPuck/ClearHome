@@ -188,6 +188,16 @@ fun SettingsScreenContent(
                 expanded = expandedSection == 0,
                 onToggle = { expandedSection = if (expandedSection == 0) -1 else 0 }
             ) {
+                SettToggle(
+                    label = "🌙 " + i18n(R.string.donkere_modus),
+                    checked = settings.theme == AppTheme.CLASSIC
+                ) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onUpdateTheme(if (settings.theme == AppTheme.CLASSIC) AppTheme.LIGHT else AppTheme.CLASSIC)
+                }
+
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
                 Text(i18n(R.string.kleurthema), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(AppTheme.LIGHT, AppTheme.CLASSIC, AppTheme.HIGH_CONTRAST).forEach { t ->
@@ -214,14 +224,25 @@ fun SettingsScreenContent(
                             Box(
                                 Modifier
                                     .size(24.dp)
-                                    .background(if (t == AppTheme.LIGHT) Color.White else Color(0xFF0F172A), CircleShape)
-                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                    .background(
+                                        when (t) {
+                                            AppTheme.LIGHT -> Color.White
+                                            AppTheme.CLASSIC -> Color(0xFF0B1120)
+                                            AppTheme.HIGH_CONTRAST -> Color.Black
+                                        },
+                                        CircleShape
+                                    )
+                                    .border(
+                                        1.5.dp,
+                                        if (t == AppTheme.HIGH_CONTRAST) Color(0xFFFACC15) else MaterialTheme.colorScheme.outline,
+                                        CircleShape
+                                    )
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 text = when (t) {
-                                    AppTheme.LIGHT -> i18n(R.string.warm_licht_thema)
-                                    AppTheme.CLASSIC -> i18n(R.string.klassiek)
+                                    AppTheme.LIGHT -> i18n(R.string.licht_thema)
+                                    AppTheme.CLASSIC -> i18n(R.string.donker_thema)
                                     AppTheme.HIGH_CONTRAST -> i18n(R.string.contrast)
                                 },
                                 fontSize = 13.sp,

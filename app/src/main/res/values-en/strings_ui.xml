@@ -604,4 +604,7 @@
     <string name="menu_ontgrendelen">UNLOCK MENU</string>
     <string name="niet_verbonden_wifi_sub">No active Wi-Fi network connected</string>
     <string name="stel_eerst_pin_in">Set a 4–8 digit PIN first before locking Settings</string>
+    <string name="donkere_modus">Dark Mode</string>
+    <string name="licht_thema">Light</string>
+    <string name="donker_thema">Dark</string>
 </resources>
