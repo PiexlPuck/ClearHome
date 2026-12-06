@@ -445,7 +445,7 @@ fun SettingsScreenContent(
                                 val release = updateManager.checkForUpdates()
                                 if (release != null) {
                                     updateResult = i18n(R.string.nieuwe_versie_gevonden)
-                                    updateManager.downloadAndInstall(release)
+                                    updateManager.downloadAndInstall(release, manual = true)
                                 } else {
                                     updateResult = i18n(R.string.u_heeft_de_nieuwste_versie)
                                 }

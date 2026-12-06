@@ -1,6 +1,9 @@
 package com.seniorenlauncher.util
 
+import android.Manifest
 import android.app.DownloadManager
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -9,12 +12,22 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.seniorenlauncher.BuildConfig
+import com.seniorenlauncher.LauncherApp
+import com.seniorenlauncher.MainActivity
 import com.seniorenlauncher.R
 import com.seniorenlauncher.data.api.GitHubRelease
 import com.seniorenlauncher.data.api.GitHubService
+import com.seniorenlauncher.worker.UpdateCheckWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -23,7 +36,9 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.io.File
 import java.security.MessageDigest
+import java.util.Calendar
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class UpdateManager(private val context: Context) {
 
@@ -31,6 +46,12 @@ class UpdateManager(private val context: Context) {
         private const val PREFS_NAME = "update_security_prefs"
         private const val KEY_PENDING_DOWNLOAD_ID = "pending_download_id"
         private const val KEY_EXPECTED_SHA256 = "expected_sha256"
+        private const val KEY_PENDING_VERSION = "pending_version"
+        private const val KEY_PENDING_MANUAL = "pending_manual"
+        private const val KEY_LAST_NOTIFIED_VERSION = "last_notified_version"
+        private const val NOTIF_UPDATE_AVAILABLE_ID = 9001
+        private const val NOTIF_UPDATE_READY_ID = 9002
+        private const val NOON_UPDATE_WORK_NAME = "clearhome_noon_update_check"
         const val UPDATE_APK_FILENAME = "clearhome-update.apk"
 
         private val ALLOWED_HOSTS = setOf(
@@ -50,13 +71,54 @@ class UpdateManager(private val context: Context) {
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getString(KEY_EXPECTED_SHA256, null)
 
+        fun getPendingVersion(context: Context): String? =
+            context.applicationContext
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_PENDING_VERSION, null)
+
+        fun isPendingManual(context: Context): Boolean =
+            context.applicationContext
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY_PENDING_MANUAL, true)
+
         fun clearPendingDownload(context: Context) {
             context.applicationContext
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .remove(KEY_PENDING_DOWNLOAD_ID)
                 .remove(KEY_EXPECTED_SHA256)
+                .remove(KEY_PENDING_VERSION)
+                .remove(KEY_PENDING_MANUAL)
                 .apply()
+        }
+
+        fun scheduleNoonUpdateCheck(context: Context) {
+            val now = Calendar.getInstance()
+            val target = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 12)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                if (!after(now)) {
+                    add(Calendar.DAY_OF_YEAR, 1)
+                }
+            }
+            val initialDelayMs = (target.timeInMillis - now.timeInMillis).coerceAtLeast(TimeUnit.MINUTES.toMillis(1))
+
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+
+            val workRequest = PeriodicWorkRequestBuilder<UpdateCheckWorker>(24, TimeUnit.HOURS)
+                .setInitialDelay(initialDelayMs, TimeUnit.MILLISECONDS)
+                .setConstraints(constraints)
+                .build()
+
+            WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
+                NOON_UPDATE_WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                workRequest
+            )
         }
 
         internal fun isNewerVersion(remoteRaw: String, localRaw: String): Boolean {
@@ -115,14 +177,18 @@ class UpdateManager(private val context: Context) {
         null
     }
 
-    fun downloadAndInstall(release: GitHubRelease) {
+    fun downloadAndInstall(release: GitHubRelease, manual: Boolean = true) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
-            Log.w("UpdateManager", "Missing install packages permission; opening settings.")
-            val intent = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-                data = Uri.parse("package:${context.packageName}")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            Log.w("UpdateManager", "Missing install packages permission")
+            if (manual) {
+                val intent = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                    data = Uri.parse("package:${context.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            } else {
+                notifyUpdateAvailable(release.tagName)
             }
-            context.startActivity(intent)
             return
         }
 
@@ -165,16 +231,18 @@ class UpdateManager(private val context: Context) {
             .edit()
             .putLong(KEY_PENDING_DOWNLOAD_ID, downloadId)
             .putString(KEY_EXPECTED_SHA256, expectedSha256)
+            .putString(KEY_PENDING_VERSION, release.tagName)
+            .putBoolean(KEY_PENDING_MANUAL, manual)
             .apply()
     }
 
-    fun installApk(file: File, expectedSha256: String? = getExpectedSha256(context)) {
-        val allowedDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
+    fun verifyUpdateFile(file: File, expectedSha256: String? = getExpectedSha256(context)): Boolean {
+        val allowedDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return false
         val canonicalAllowed = allowedDir.canonicalPath
         val canonicalTarget = file.canonicalPath
         if (!file.exists() || !canonicalTarget.startsWith(canonicalAllowed)) {
             Log.e("UpdateManager", "Rejected APK outside app update directory")
-            return
+            return false
         }
 
         if (!expectedSha256.isNullOrBlank()) {
@@ -182,27 +250,94 @@ class UpdateManager(private val context: Context) {
             if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
                 Log.e("UpdateManager", "Update APK SHA-256 mismatch; aborting install")
                 file.delete()
-                return
+                return false
             }
         }
 
         if (!verifyApkPackageAndSignature(file)) {
             Log.e("UpdateManager", "Update APK package/version/signature verification failed; aborting install")
             file.delete()
-            return
+            return false
         }
+        return true
+    }
 
+    fun createInstallIntent(file: File): Intent {
         val uri = FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",
             file
         )
-        val intent = Intent(Intent.ACTION_VIEW).apply {
+        return Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        context.startActivity(intent)
+    }
+
+    fun installApk(file: File, expectedSha256: String? = getExpectedSha256(context)) {
+        if (!verifyUpdateFile(file, expectedSha256)) return
+        runCatching {
+            context.startActivity(createInstallIntent(file))
+        }.onFailure { e ->
+            Log.e("UpdateManager", "Failed to launch installer activity directly", e)
+        }
+    }
+
+    private fun canPostNotifications(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun notifyUpdateAvailable(versionTag: String) {
+        if (!canPostNotifications()) return
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.getString(KEY_LAST_NOTIFIED_VERSION, null) == versionTag) return
+        prefs.edit().putString(KEY_LAST_NOTIFIED_VERSION, versionTag).apply()
+
+        val launchIntent = Intent(context, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        val pi = PendingIntent.getActivity(
+            context,
+            NOTIF_UPDATE_AVAILABLE_ID,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notif = NotificationCompat.Builder(context, LauncherApp.CH_GENERAL)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(i18n(R.string.update_beschikbaar_titel))
+            .setContentText(i18n(R.string.update_beschikbaar_tekst, versionTag))
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pi)
+            .build()
+
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(NOTIF_UPDATE_AVAILABLE_ID, notif)
+    }
+
+    fun notifyUpdateReadyToInstall(file: File, versionTag: String) {
+        if (!canPostNotifications()) return
+        val installPi = PendingIntent.getActivity(
+            context,
+            NOTIF_UPDATE_READY_ID,
+            createInstallIntent(file),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notif = NotificationCompat.Builder(context, LauncherApp.CH_GENERAL)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(i18n(R.string.update_klaar_titel, versionTag))
+            .setContentText(i18n(R.string.update_klaar_tekst))
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(installPi)
+            .build()
+
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(NOTIF_UPDATE_READY_ID, notif)
     }
 
     private fun verifyApkPackageAndSignature(apkFile: File): Boolean {

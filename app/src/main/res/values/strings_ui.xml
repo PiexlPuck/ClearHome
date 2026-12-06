@@ -607,4 +607,8 @@
     <string name="donkere_modus">Donkere modus</string>
     <string name="licht_thema">Licht</string>
     <string name="donker_thema">Donker</string>
+    <string name="update_beschikbaar_titel">ClearHome update beschikbaar</string>
+    <string name="update_beschikbaar_tekst">Versie %1$s is beschikbaar. Tik om te openen en bij te werken.</string>
+    <string name="update_klaar_titel">ClearHome %1$s klaar om te installeren</string>
+    <string name="update_klaar_tekst">Tik hier om de update nu te installeren.</string>
 </resources>

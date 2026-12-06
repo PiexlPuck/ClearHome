@@ -94,12 +94,13 @@ class MainActivity : ComponentActivity() {
             
             val currentCall by SeniorInCallService.currentCall.collectAsState()
 
-            // Auto-update check bij opstarten
+            // Dagelijkse 12:00 updatecheck en stille melding bij opstarten (geen automatische installatie)
             LaunchedEffect(Unit) {
+                UpdateManager.scheduleNoonUpdateCheck(this@MainActivity)
                 val updateManager = UpdateManager(this@MainActivity)
                 val release = updateManager.checkForUpdates()
                 if (release != null) {
-                    updateManager.downloadAndInstall(release)
+                    updateManager.notifyUpdateAvailable(release.tagName)
                 }
 
                 // Start stappenteller als we de permissie hebben
@@ -120,11 +121,13 @@ class MainActivity : ComponentActivity() {
                         FallDetectionDialog(
                             onConfirm = {
                                 fallDetectedTriggered.value = false
+                                clearLockscreenBypass()
                                 val intent = Intent(this@MainActivity, com.seniorenlauncher.service.SOSService::class.java)
                                 startForegroundService(intent)
                             },
                             onCancel = {
                                 fallDetectedTriggered.value = false
+                                clearLockscreenBypass()
                             }
                         )
                     } else if (triggerLabel != null) {
@@ -143,6 +146,7 @@ class MainActivity : ComponentActivity() {
                                 alarmSoundUri.value = null
                                 alarmIsRemote.value = false
                                 currentAlarmId.value = -1L
+                                clearLockscreenBypass()
                             },
                             onNavigateToWeather = {
                                 navigateToWeatherAfterAlarm.value = true
@@ -190,6 +194,20 @@ class MainActivity : ComponentActivity() {
         }
         
         window.addFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+        )
+    }
+
+    private fun clearLockscreenBypass() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(false)
+            setTurnScreenOn(false)
+        }
+        window.clearFlags(
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
             WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON or
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
