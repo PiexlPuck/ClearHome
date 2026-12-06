@@ -24,11 +24,11 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun PrivacyPoint(icon: ImageVector, title: String, description: String) {
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 8.dp)) {
-        Icon(icon, null, tint = Color(0xFF3B82F6), modifier = Modifier.size(32.dp))
+        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
         Spacer(Modifier.width(20.dp))
         Column {
-            Text(title.uppercase(), fontWeight = FontWeight.Black, fontSize = 18.sp, color = Color.White)
-            Text(description, fontSize = 16.sp, color = Color(0xFFCBD5E1), lineHeight = 22.sp, fontWeight = FontWeight.Medium)
+            Text(title.uppercase(), fontWeight = FontWeight.Black, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text(description, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -54,9 +54,9 @@ fun SetupOptionCard(
             .height(160.dp)
             .scale(scale)
             .clickable(interactionSource = interactionSource, indication = null) { onClick() },
-        shape = RoundedCornerShape(40.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-        border = BorderStroke(2.dp, color.copy(alpha = 0.5f))
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.5.dp, color.copy(alpha = 0.45f))
     ) {
         Row(
             modifier = Modifier.padding(24.dp),
@@ -64,8 +64,8 @@ fun SetupOptionCard(
         ) {
             Surface(
                 modifier = Modifier.size(72.dp),
-                shape = RoundedCornerShape(24.dp),
-                color = color.copy(alpha = 0.2f)
+                shape = RoundedCornerShape(22.dp),
+                color = color.copy(alpha = 0.14f)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(icon, null, modifier = Modifier.size(40.dp), tint = color)
@@ -73,9 +73,9 @@ fun SetupOptionCard(
             }
             Spacer(Modifier.width(20.dp))
             Column {
-                Text(title.uppercase(), fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(title.uppercase(), fontSize = 20.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(4.dp))
-                Text(description, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFFCBD5E1))
+                Text(description, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -95,9 +95,9 @@ fun DefaultAppRow(title: String, description: String, isGranted: Boolean, icon: 
             .fillMaxWidth()
             .scale(scale)
             .clickable(enabled = !isGranted, interactionSource = interactionSource, indication = null) { onClick() },
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isGranted) Color(0xFF064E3B).copy(alpha = 0.3f) else Color(0xFF7F1D1D).copy(alpha = 0.3f)
+            containerColor = if (isGranted) Color(0xFF10B981).copy(alpha = 0.14f) else Color(0xFFEF4444).copy(alpha = 0.14f)
         ),
         border = BorderStroke(2.dp, if (isGranted) Color(0xFF10B981).copy(alpha = 0.5f) else Color(0xFFEF4444).copy(alpha = 0.5f))
     ) {
@@ -114,12 +114,12 @@ fun DefaultAppRow(title: String, description: String, isGranted: Boolean, icon: 
                     title.uppercase(), 
                     fontSize = if (isSenior) 22.sp else 18.sp, 
                     fontWeight = FontWeight.Black, 
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     description, 
                     fontSize = if (isSenior) 18.sp else 15.sp, 
-                    color = Color(0xFFCBD5E1),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium
                 )
             }

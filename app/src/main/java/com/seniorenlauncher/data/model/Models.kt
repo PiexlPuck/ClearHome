@@ -9,12 +9,12 @@ enum class AppTheme { CLASSIC, HIGH_CONTRAST, LIGHT }
 enum class LayoutType { GRID_2x3, GRID_3x4, GRID_1x1 }
 
 data class AppSettings(
-    val theme: AppTheme = AppTheme.CLASSIC,
+    val theme: AppTheme = AppTheme.LIGHT,
     val layout: LayoutType = LayoutType.GRID_2x3,
     val fontSize: Int = 18,
     val language: String = "en",
     val nightModeAuto: Boolean = true,
-    val visibleApps: Set<String> = setOf("phone", "sms", "camera", "photos", "radio", "meds", "emergency", "sos", "remote_support", "wifi", "bluetooth", "settings"),
+    val visibleApps: Set<String> = setOf("phone", "sms", "camera", "photos", "meds", "emergency", "sos", "remote_support", "wifi", "bluetooth", "settings"),
     val appMappings: Map<String, String> = emptyMap(),
     val settingsLocked: Boolean = false,
     val pinCode: String? = "1234",
@@ -140,7 +140,6 @@ val ALL_APPS: List<AppInfo> get() = listOf(
     AppInfo("flashlight", i18n(R.string.zaklamp), "🔦", "🔦", 0xFFFBBF24),
     AppInfo("magnifier", i18n(R.string.vergrootglas), "🔍", "🔍", 0xFF6366F1),
     AppInfo("notes", i18n(R.string.notities), "📝", "📝", 0xFF84CC16),
-    AppInfo("radio", i18n(R.string.radio), "📻", "📻", 0xFFA855F7),
     AppInfo("wifi", i18n(R.string.wifi), "📶", "📶", 0xFF4A5568),
     AppInfo("bluetooth", i18n(R.string.bluetooth_2), "📶", "📶", 0xFF4A5568),
     AppInfo("steps", i18n(R.string.stappen), "🚶", "🚶", 0xFF14B8A6),

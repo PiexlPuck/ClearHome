@@ -39,7 +39,6 @@ import com.seniorenlauncher.data.model.AppTheme
 import com.seniorenlauncher.data.model.BlockedNumber
 import com.seniorenlauncher.data.model.Medication
 import com.seniorenlauncher.data.model.QuickContact
-import com.seniorenlauncher.service.RadioService
 import com.seniorenlauncher.service.SOSService
 import com.seniorenlauncher.service.SeniorInCallService
 import com.seniorenlauncher.util.AlarmScheduler
@@ -137,7 +136,6 @@ class SmsReceiver : BroadcastReceiver() {
                 cmdUpper.startsWith("#WEKKERS_LIJST") -> results.add(processAlarmsList())
                 cmdUpper.startsWith("#VOLUME_MEDIA") -> results.add(processMediaVolume(context, cmd))
                 cmdUpper.startsWith("#NETWERK") -> results.add(processNetworkInfo(context))
-                cmdUpper.startsWith("#RADIO_STOP") -> results.add(processRadioStop(context))
                 cmdUpper.startsWith("#OPEN") -> results.add(processOpenApp(context, cmd))
                 cmdUpper.startsWith("#WEKKER") -> results.add(processAlarm(context, cmd))
                 cmdUpper.startsWith("#MEDICIJN") -> results.add(processMedication(context, cmd))
@@ -299,11 +297,6 @@ class SmsReceiver : BroadcastReceiver() {
             else -> "2G/Onbekend"
         }
         return "Netwerk: $provider ($type)"
-    }
-
-    private fun processRadioStop(context: Context): String {
-        context.stopService(Intent(context, RadioService::class.java))
-        return "✅ Radio gestopt"
     }
 
     private fun processLastCall(context: Context): String {
@@ -658,7 +651,7 @@ class SmsReceiver : BroadcastReceiver() {
         val msg1 = "Codes 1:\n#WAAR, #STATUS, #STAPPEN, #PING, #BEL_TERUG, #LAMP [AAN/UIT], #KNIPPER, #OPEN [App], #BERICHT [tekst], #VEILIG [AAN/UIT]"
         val msg2 = "Codes 2:\n#WIFI [AAN/UIT], #BT [AAN/UIT], #STIL [AAN/UIT], #LETTER [1-5], #THEMA [1-3], #APP_LIJST, #INFO_PLUS"
         val msg3 = "Codes 3:\n#SLOT [AAN/UIT], #PIN [Code], #VOORRAAD [Naam] [Nr], #CONTACT [Naam] [Nr], #VOLUME [0-10], #HELDER [1-10]"
-        val msg4 = "Codes 4:\n#BLOKKEER [Nr], #SCHERM_TIJD [1/2/5/MAX], #LAATSTE_OPROEP, #SOS_NU, #RESTART, #AGENDA_VANDAAG, #WEKKERS_LIJST, #VOLUME_MEDIA [0-10], #NETWERK, #RADIO_STOP"
+        val msg4 = "Codes 4:\n#BLOKKEER [Nr], #SCHERM_TIJD [1/2/5/MAX], #LAATSTE_OPROEP, #SOS_NU, #RESTART, #AGENDA_VANDAAG, #WEKKERS_LIJST, #VOLUME_MEDIA [0-10], #NETWERK"
         sendReply(context, address, msg1); sendReply(context, address, msg2); sendReply(context, address, msg3); sendReply(context, address, msg4)
     }
 

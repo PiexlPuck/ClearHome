@@ -1,18 +1,20 @@
 package com.seniorenlauncher.ui.screens.home
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.seniorenlauncher.LauncherApp
+import com.seniorenlauncher.data.model.ALL_APPS
 import com.seniorenlauncher.data.model.AppSettings
 import com.seniorenlauncher.data.model.QuickContact
 import com.seniorenlauncher.data.model.WeatherData
-import com.seniorenlauncher.data.model.ALL_APPS
 import com.seniorenlauncher.util.AppLauncher
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.ui.graphics.Color
 
 data class HomeState(
     val settings: AppSettings = AppSettings(),
@@ -28,7 +30,7 @@ class HomeViewModel : ViewModel() {
     private val contactDao = LauncherApp.instance.database.contactDao()
 
     private val _weatherData = MutableStateFlow<WeatherData?>(null)
-    
+
     val state: StateFlow<HomeState> = combine(
         repository.settingsFlow,
         _weatherData,
@@ -46,7 +48,7 @@ class HomeViewModel : ViewModel() {
 
     private fun calculateVisibleApps(settings: AppSettings, weatherData: WeatherData?): List<HomeApp> {
         val context = LauncherApp.instance.applicationContext
-        
+
         val mappedApps = settings.appMappings.keys
             .filter { it.startsWith("mapped_") && it in settings.visibleApps }
             .map { id ->
@@ -59,7 +61,7 @@ class HomeViewModel : ViewModel() {
                     emoji = null,
                     icon = info?.icon,
                     vectorIcon = null,
-                    color = if (customColor != null) Color(customColor) else Color(0xFF718096)
+                    color = if (customColor != null) Color(customColor) else Color(0xFF475569)
                 )
             }
 
@@ -72,7 +74,7 @@ class HomeViewModel : ViewModel() {
                     name = it.name,
                     emoji = if (it.id == "weather" && weatherData != null) getHomeWeatherEmoji(weatherData.iconUrl) else it.emoji,
                     icon = null,
-                    vectorIcon = if (it.id == "bluetooth") Icons.Default.Bluetooth else null,
+                    vectorIcon = iconForApp(it.id),
                     color = if (customColor != null) Color(customColor) else Color(it.color),
                     weatherOverlay = if (it.id == "weather" && weatherData != null) "${weatherData.temp.toInt()}°" else null
                 )
@@ -85,6 +87,29 @@ class HomeViewModel : ViewModel() {
         return combined.sortedWith(
             compareBy<HomeApp> { orderIndex[it.id] ?: Int.MAX_VALUE }
         )
+    }
+
+    private fun iconForApp(id: String): ImageVector = when (id) {
+        "phone" -> Icons.Default.Call
+        "sms" -> Icons.Default.Sms
+        "camera" -> Icons.Default.PhotoCamera
+        "photos" -> Icons.Default.PhotoLibrary
+        "alarm" -> Icons.Default.Alarm
+        "calendar" -> Icons.Default.CalendarMonth
+        "meds" -> Icons.Default.Medication
+        "weather" -> Icons.Default.WbSunny
+        "flashlight" -> Icons.Default.FlashlightOn
+        "magnifier" -> Icons.Default.Search
+        "notes" -> Icons.Default.EditNote
+        "wifi" -> Icons.Default.Wifi
+        "bluetooth" -> Icons.Default.Bluetooth
+        "steps" -> Icons.AutoMirrored.Filled.DirectionsWalk
+        "emergency" -> Icons.Default.MedicalServices
+        "sos" -> Icons.Default.HealthAndSafety
+        "remote_support" -> Icons.Default.SupportAgent
+        "all_apps" -> Icons.Default.Apps
+        "settings" -> Icons.Default.Settings
+        else -> Icons.Default.Apps
     }
 
     fun saveSpeedDialContact(contact: QuickContact) {

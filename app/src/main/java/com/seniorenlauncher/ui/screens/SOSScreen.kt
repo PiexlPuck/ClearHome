@@ -139,7 +139,7 @@ fun SOSScreen(onBack: () -> Unit) {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF0F172A) // Slate 900
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             Modifier
@@ -180,7 +180,7 @@ fun SOSScreen(onBack: () -> Unit) {
                                     i18n(R.string.samsung_blokkeert_hulp_tik_hier),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Black,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onBackground
                                 )
                             }
                         }
@@ -201,12 +201,12 @@ fun SOSScreen(onBack: () -> Unit) {
                                         if (!hasLocationPermission) i18n(R.string.locatie_nodig) else i18n(R.string.gps_staat_uit),
                                         fontWeight = FontWeight.Black,
                                         fontSize = 18.sp,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onBackground
                                     )
                                     Text(
                                         i18n(R.string.klik_hier_om_te_herstellen),
                                         fontSize = 14.sp,
-                                        color = Color.White.copy(alpha = 0.7f)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 Button(
@@ -249,7 +249,7 @@ fun SOSScreen(onBack: () -> Unit) {
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center,
                         lineHeight = 32.sp,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(vertical = 24.dp)
                     )
                     
@@ -259,7 +259,7 @@ fun SOSScreen(onBack: () -> Unit) {
                             modifier = Modifier.size(300.dp),
                             color = Color(0xFFEF4444),
                             strokeWidth = 14.dp,
-                            trackColor = Color.White.copy(alpha = 0.1f),
+                            trackColor = MaterialTheme.colorScheme.outlineVariant,
                             strokeCap = StrokeCap.Round
                         )
                         
@@ -301,7 +301,7 @@ fun SOSScreen(onBack: () -> Unit) {
                         textAlign = TextAlign.Center,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 24.dp)
                     )
                 } else {
@@ -323,9 +323,9 @@ fun SOSScreen(onBack: () -> Unit) {
                         sosContacts.forEach { contact ->
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(40.dp),
-                                color = Color(0xFF1E293B).copy(alpha = 0.5f),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                                shape = RoundedCornerShape(24.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Box(
@@ -336,8 +336,8 @@ fun SOSScreen(onBack: () -> Unit) {
                                     }
                                     Spacer(Modifier.width(16.dp))
                                     Column {
-                                        Text(contact.name, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White)
-                                        Text(contact.phoneNumber, fontSize = 16.sp, color = Color.White.copy(alpha = 0.6f))
+                                        Text(contact.name, fontSize = 20.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(contact.phoneNumber, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -415,7 +415,7 @@ fun SOSActiveUI(onBack: () -> Unit) {
             i18n(R.string.blijf_rustig_uw_locatie_is), 
             fontSize = 20.sp, 
             fontWeight = FontWeight.Medium,
-            color = Color.White.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center, 
             modifier = Modifier.padding(horizontal = 32.dp)
         )

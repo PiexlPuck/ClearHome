@@ -1,4 +1,4 @@
-# ClearHome (v1.0.0)
+# ClearHome (v2.0.0)
 
 [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/PiexlPuck/senioren-launcher)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
@@ -16,7 +16,7 @@
 - **Taalkeuze bij opstarten:** Kies direct bij de eerste installatie tussen **Engels** (standaard) en **Nederlands**, of wissel op elk moment in Instellingen.
 - **Duidelijk & adaptief startscherm:** Keuze uit 1x1 (Enorm), 2x3 (Groot) of 3x4 (Compact) tegels met automatische hoogteschaling en pagina-indicatoren.
 - **SOS & actieve veiligheid:** Grote SOS-noodknop met aftelling, GPS-locatie via SMS, valdetectie, automatische luidspreker en batterijwaarschuwingen.
-- **Gezondheid & dagelijkse hulpmiddelen:** Medicijnherinneringen met foto's, lokaal weeradvies, grote telefoon/berichten/contacten-knoppen, vergrootglas, zaklamp, wekker, agenda, notities, stappenteller en internetradio.
+- **Gezondheid & dagelijkse hulpmiddelen:** Medicijnherinneringen met foto's, lokaal weeradvies, Snelkiezen met één tik, grote telefoon/berichten/contacten-knoppen, vergrootglas, zaklamp, wekker, agenda, notities en stappenteller.
 - **Beheer op afstand via SMS:** Vertrouwde SOS-contacten kunnen zonder internet locatie opvragen, een luid alarm laten afgaan of voorgelezen berichten sturen.
 
 ---

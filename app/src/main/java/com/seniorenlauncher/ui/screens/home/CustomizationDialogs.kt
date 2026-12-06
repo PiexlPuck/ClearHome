@@ -82,12 +82,12 @@ fun TileOptionsDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Card(
-            shape = RoundedCornerShape(36.dp),
+            shape = RoundedCornerShape(28.dp),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .padding(8.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 modifier = Modifier
@@ -99,7 +99,7 @@ fun TileOptionsDialog(
                     text = appName,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -108,7 +108,7 @@ fun TileOptionsDialog(
                     text = i18n(R.string.tegel_aanpassen),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF94A3B8)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 // Reorder row
@@ -159,7 +159,7 @@ fun TileOptionsDialog(
                     text = i18n(R.string.tegel_kleur),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 ColorSwatchRow(
@@ -172,8 +172,8 @@ fun TileOptionsDialog(
                         onClick = { onColorSelected(null) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                     ) {
                         Text(i18n(R.string.standaard_kleur), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
@@ -248,8 +248,8 @@ fun TileOptionsDialog(
                         .fillMaxWidth()
                         .heightIn(min = 64.dp),
                     shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                 ) {
                     Text(i18n(R.string.terug_2), fontSize = 18.sp, fontWeight = FontWeight.Black)
                 }
@@ -302,12 +302,12 @@ fun SpeedDialEditorDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Card(
-            shape = RoundedCornerShape(36.dp),
+            shape = RoundedCornerShape(28.dp),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .padding(8.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 modifier = Modifier
@@ -319,7 +319,7 @@ fun SpeedDialEditorDialog(
                     text = if (existing == null) i18n(R.string.snelkies_contact_toevoegen) else i18n(R.string.contact_bewerken),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Button(
@@ -377,7 +377,7 @@ fun SpeedDialEditorDialog(
                             i18n(R.string.symbool_kiezen),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF94A3B8)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -397,8 +397,8 @@ fun SpeedDialEditorDialog(
                                 selectedEmoji = emoji
                             },
                             shape = CircleShape,
-                            color = if (active) Color(selectedColor) else Color.White.copy(alpha = 0.08f),
-                            border = if (active) BorderStroke(2.dp, Color.White) else null,
+                            color = if (active) Color(selectedColor) else MaterialTheme.colorScheme.surfaceVariant,
+                            border = if (active) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
                             modifier = Modifier.size(48.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -416,12 +416,12 @@ fun SpeedDialEditorDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF3B82F6),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.25f),
-                        focusedLabelColor = Color(0xFF60A5FA),
-                        unfocusedLabelColor = Color(0xFF94A3B8)
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
 
@@ -434,12 +434,12 @@ fun SpeedDialEditorDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF3B82F6),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.25f),
-                        focusedLabelColor = Color(0xFF60A5FA),
-                        unfocusedLabelColor = Color(0xFF94A3B8)
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
 
@@ -447,7 +447,7 @@ fun SpeedDialEditorDialog(
                     text = i18n(R.string.tegel_kleur),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 ColorSwatchRow(
                     selectedColor = selectedColor,
@@ -555,8 +555,8 @@ fun SpeedDialEditorDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).heightIn(min = 68.dp),
                         shape = RoundedCornerShape(24.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                     ) {
                         Text(i18n(R.string.annuleren), fontSize = 17.sp, fontWeight = FontWeight.Black)
                     }
@@ -611,35 +611,35 @@ private fun PhoneBookPickerDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Card(
-            shape = RoundedCornerShape(36.dp),
+            shape = RoundedCornerShape(28.dp),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.85f)
                 .padding(8.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(Modifier.padding(20.dp)) {
                 Text(
                     i18n(R.string.kies_uit_telefooncontacten),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
-                    placeholder = { Text(i18n(R.string.zoek_op_naam_of_nummer), color = Color(0xFF94A3B8)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Color(0xFF94A3B8)) },
+                    placeholder = { Text(i18n(R.string.zoek_op_naam_of_nummer), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF3B82F6),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.2f)
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     )
                 )
                 Spacer(Modifier.height(12.dp))
@@ -658,7 +658,7 @@ private fun PhoneBookPickerDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(20.dp))
-                                    .background(Color.White.copy(alpha = 0.05f))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable { onSelect(item) }
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -674,14 +674,14 @@ private fun PhoneBookPickerDialog(
                                     Box(
                                         modifier = Modifier
                                             .size(52.dp)
-                                            .background(Color(0xFF3B82F6).copy(alpha = 0.25f), CircleShape),
+                                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
                                             item.name.take(1).uppercase(),
                                             fontSize = 22.sp,
                                             fontWeight = FontWeight.Black,
-                                            color = Color(0xFF60A5FA)
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     }
                                 }
@@ -691,14 +691,14 @@ private fun PhoneBookPickerDialog(
                                         item.name,
                                         fontSize = 19.sp,
                                         fontWeight = FontWeight.Black,
-                                        color = Color.White,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         item.phoneNumber,
                                         fontSize = 15.sp,
-                                        color = Color(0xFFCBD5E1)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -711,8 +711,8 @@ private fun PhoneBookPickerDialog(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
                     shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                 ) {
                     Text(i18n(R.string.annuleren), fontSize = 17.sp, fontWeight = FontWeight.Black)
                 }
@@ -732,12 +732,12 @@ fun CallConfirmDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Card(
-            shape = RoundedCornerShape(36.dp),
+            shape = RoundedCornerShape(28.dp),
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .padding(8.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 modifier = Modifier
@@ -777,7 +777,7 @@ fun CallConfirmDialog(
                     text = i18n(R.string.bel_bevestig_titel, contact.name),
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
 
@@ -785,7 +785,7 @@ fun CallConfirmDialog(
                     text = contact.phoneNumber,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFCBD5E1)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Button(
@@ -793,12 +793,12 @@ fun CallConfirmDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 78.dp),
-                    shape = RoundedCornerShape(32.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669))
                 ) {
                     Icon(Icons.Default.Call, null, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.width(12.dp))
-                    Text(i18n(R.string.bel_nu), fontSize = 22.sp, fontWeight = FontWeight.Black)
+                    Text(i18n(R.string.bel_nu), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
                 }
 
                 OutlinedButton(
@@ -806,9 +806,9 @@ fun CallConfirmDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 68.dp),
-                    shape = RoundedCornerShape(32.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    shape = RoundedCornerShape(28.dp),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                 ) {
                     Text(i18n(R.string.annuleren), fontSize = 20.sp, fontWeight = FontWeight.Black)
                 }

@@ -592,4 +592,13 @@
     <string name="contact_bewerken">Edit contact</string>
     <string name="foto_verwijderen">Remove photo</string>
     <string name="symbool_kiezen">Or pick an icon</string>
+    <string name="warm_licht_thema">Warm Light (Default)</string>
+    <string name="inst_sectie_uiterlijk">Appearance &amp; Display</string>
+    <string name="inst_sectie_uiterlijk_sub">Theme, text size, and voice</string>
+    <string name="inst_sectie_startscherm">Home &amp; Speed Dial</string>
+    <string name="inst_sectie_startscherm_sub">Layout, Speed Dial contacts, and visible apps</string>
+    <string name="inst_sectie_veiligheid">Safety &amp; SOS</string>
+    <string name="inst_sectie_veiligheid_sub">Emergency contacts, PIN lock, and safety</string>
+    <string name="inst_sectie_taal_app">Language &amp; About ClearHome</string>
+    <string name="inst_sectie_taal_app_sub">Language, setup wizard, and privacy</string>
 </resources>

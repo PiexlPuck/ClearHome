@@ -98,12 +98,12 @@ fun PinDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Card(
-            shape = RoundedCornerShape(40.dp),
+            shape = RoundedCornerShape(32.dp),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .padding(8.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)) // Slate 800
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 Modifier
@@ -111,15 +111,15 @@ fun PinDialog(
                     .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(i18n(R.string.beveiligde_instellingen), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.beveiligde_instellingen), fontSize = 22.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 
                 Spacer(Modifier.height(24.dp))
                 
                 Surface(
                     modifier = Modifier.fillMaxWidth().height(80.dp),
                     shape = RoundedCornerShape(20.dp),
-                    color = Color.Black.copy(alpha = 0.3f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
@@ -127,7 +127,7 @@ fun PinDialog(
                             fontSize = if (lockoutSeconds > 0) 24.sp else 32.sp,
                             letterSpacing = if (lockoutSeconds > 0) 2.sp else 8.sp,
                             fontWeight = FontWeight.Black,
-                            color = if (error || lockoutSeconds > 0) Color(0xFFEF4444) else Color.White
+                            color = if (error || lockoutSeconds > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -192,10 +192,10 @@ fun PinDialog(
                                     shape = RoundedCornerShape(24.dp),
                                     contentPadding = PaddingValues(0.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (key == "OK") Color(0xFF3B82F6) else Color.White.copy(alpha = 0.05f),
-                                        contentColor = Color.White
+                                        containerColor = if (key == "OK") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                        contentColor = if (key == "OK") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                     ),
-                                    border = if (key != "OK") BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)) else null
+                                    border = if (key != "OK") BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
                                 ) {
                                     Text(key, fontSize = 24.sp, fontWeight = FontWeight.Black)
                                 }
@@ -229,14 +229,14 @@ fun AppPickerDialog(
     
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(40.dp),
+            shape = RoundedCornerShape(32.dp),
             modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f).padding(16.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(Modifier.padding(24.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(i18n(R.string.kies_apps), fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
+                    Text(i18n(R.string.kies_apps), fontSize = 24.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                     if (appId.startsWith("mapped_")) {
                         val interactionSource = remember { MutableInteractionSource() }
                         val pressed by interactionSource.collectIsPressedAsState()
@@ -260,16 +260,16 @@ fun AppPickerDialog(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(i18n(R.string.zoek_app), fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Color(0xFF94A3B8)) },
+                    placeholder = { Text(i18n(R.string.zoek_app), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     shape = RoundedCornerShape(20.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color.White.copy(alpha = 0.3f),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.1f),
-                        focusedContainerColor = Color.Black.copy(alpha = 0.2f),
-                        unfocusedContainerColor = Color.Black.copy(alpha = 0.2f)
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 )
 
@@ -311,9 +311,9 @@ fun AppPickerDialog(
                                 )
                             }
                             Spacer(Modifier.width(16.dp))
-                            Text(app.name, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White)
+                            Text(app.name, fontSize = 20.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                         }
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.05f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
                 
@@ -330,8 +330,8 @@ fun AppPickerDialog(
                         interactionSource = cancelInteractionSource,
                         modifier = Modifier.weight(1f).height(80.dp).scale(cancelScale),
                         shape = RoundedCornerShape(40.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                     ) {
                         Text(i18n(R.string.annuleren), fontWeight = FontWeight.Black)
                     }
@@ -397,16 +397,16 @@ fun WifiDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(40.dp),
+            shape = RoundedCornerShape(32.dp),
             modifier = Modifier.fillMaxWidth().padding(16.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 Modifier.padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(i18n(R.string.wifi_verbinding), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.wifi_verbinding), fontSize = 28.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(24.dp))
                 
                 val wifiIcon = when {
@@ -420,7 +420,7 @@ fun WifiDialog(
                     wifiIcon,
                     contentDescription = null,
                     modifier = Modifier.size(100.dp),
-                    tint = if (isWifiEnabled) Color(0xFF3B82F6) else Color.Gray
+                    tint = if (isWifiEnabled) MaterialTheme.colorScheme.primary else Color.Gray
                 )
                 
                 Spacer(Modifier.height(24.dp))
@@ -429,7 +429,7 @@ fun WifiDialog(
                     Text(
                         i18n(R.string.verbonden_met),
                         fontSize = 16.sp,
-                        color = Color(0xFFCBD5E1),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -437,7 +437,7 @@ fun WifiDialog(
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     
                     val strengthText = when(signalLevel) {
@@ -451,7 +451,7 @@ fun WifiDialog(
                         i18n(R.string.signaalsterkte, strengthText),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 } else {
@@ -460,7 +460,7 @@ fun WifiDialog(
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 
@@ -480,8 +480,8 @@ fun WifiDialog(
                     },
                     interactionSource = settingsInteractionSource,
                     modifier = Modifier.fillMaxWidth().height(80.dp).scale(settingsScale),
-                    shape = RoundedCornerShape(40.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text(i18n(R.string.wifi_instellingen), fontSize = 20.sp, fontWeight = FontWeight.Black)
                 }
@@ -499,9 +499,9 @@ fun WifiDialog(
                     onClick = onDismiss,
                     interactionSource = backInteractionSource,
                     modifier = Modifier.fillMaxWidth().height(80.dp).scale(backScale),
-                    shape = RoundedCornerShape(40.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    shape = RoundedCornerShape(28.dp),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                 ) {
                     Text(i18n(R.string.terug_2), fontSize = 18.sp, fontWeight = FontWeight.Black)
                 }
@@ -520,10 +520,10 @@ fun PermissionRequestDialog(
     val context = LocalContext.current
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(40.dp),
+            shape = RoundedCornerShape(32.dp),
             modifier = Modifier.fillMaxWidth().padding(16.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 Modifier.padding(32.dp),
@@ -533,17 +533,17 @@ fun PermissionRequestDialog(
                     Icons.Default.Security,
                     contentDescription = null,
                     modifier = Modifier.size(80.dp),
-                    tint = Color(0xFF3B82F6)
+                    tint = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.height(24.dp))
-                Text(title.uppercase(), fontSize = 26.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(title.uppercase(), fontSize = 26.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(16.dp))
                 Text(
                     description,
                     fontSize = 18.sp,
                     textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Medium,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(32.dp))
 
@@ -558,8 +558,8 @@ fun PermissionRequestDialog(
                     onClick = onGrant,
                     interactionSource = grantInteractionSource,
                     modifier = Modifier.fillMaxWidth().height(80.dp).scale(grantScale),
-                    shape = RoundedCornerShape(40.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text(i18n(R.string.toestaan_2), fontSize = 20.sp, fontWeight = FontWeight.Black)
                 }
@@ -571,10 +571,10 @@ fun PermissionRequestDialog(
                     }
                     context.startActivity(intent)
                 }) {
-                    Text(i18n(R.string.handmatig_instellen), fontWeight = FontWeight.Black, color = Color(0xFF3B82F6))
+                    Text(i18n(R.string.handmatig_instellen), fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                 }
                 TextButton(onClick = onDismiss) {
-                    Text(i18n(R.string.annuleren), color = Color(0xFFCBD5E1), fontWeight = FontWeight.Black)
+                    Text(i18n(R.string.annuleren), color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Black)
                 }
             }
         }
@@ -691,23 +691,23 @@ fun BluetoothDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(40.dp),
+            shape = RoundedCornerShape(32.dp),
             modifier = Modifier.fillMaxWidth().padding(16.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 Modifier.padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(i18n(R.string.bluetooth), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.bluetooth), fontSize = 28.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(24.dp))
                 
                 Icon(
                     if (isBluetoothEnabled) Icons.Default.Bluetooth else Icons.Default.BluetoothDisabled,
                     contentDescription = null,
                     modifier = Modifier.size(100.dp),
-                    tint = if (isBluetoothEnabled) Color(0xFF6366F1) else Color(0xFF94A3B8)
+                    tint = if (isBluetoothEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 
                 Spacer(Modifier.height(24.dp))
@@ -717,7 +717,7 @@ fun BluetoothDialog(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 
                 Spacer(Modifier.height(32.dp))
@@ -736,8 +736,8 @@ fun BluetoothDialog(
                     },
                     interactionSource = btInteractionSource,
                     modifier = Modifier.fillMaxWidth().height(80.dp).scale(btScale),
-                    shape = RoundedCornerShape(40.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text(i18n(R.string.instellingen), fontSize = 20.sp, fontWeight = FontWeight.Black)
                 }
@@ -755,9 +755,9 @@ fun BluetoothDialog(
                     onClick = onDismiss,
                     interactionSource = backInteractionSource,
                     modifier = Modifier.fillMaxWidth().height(80.dp).scale(backScale),
-                    shape = RoundedCornerShape(40.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    shape = RoundedCornerShape(28.dp),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                 ) {
                     Text(i18n(R.string.terug_2), fontSize = 18.sp, fontWeight = FontWeight.Black)
                 }

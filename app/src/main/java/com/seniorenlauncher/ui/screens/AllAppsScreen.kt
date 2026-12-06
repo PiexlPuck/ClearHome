@@ -50,7 +50,7 @@ fun AllAppsScreen(onBack: () -> Unit) {
         else installedApps.filter { it.name.contains(searchQuery, ignoreCase = true) }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 8.dp)) {
         ScreenHeader(title = i18n(R.string.alle_apps), onBack = onBack)
         
         Spacer(Modifier.height(8.dp))
@@ -60,15 +60,15 @@ fun AllAppsScreen(onBack: () -> Unit) {
             value = searchQuery,
             onValueChange = { searchQuery = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-            placeholder = { Text(i18n(R.string.zoek_een_app), fontWeight = FontWeight.Bold) },
-            leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White) },
-            shape = RoundedCornerShape(40.dp),
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White),
+            placeholder = { Text(i18n(R.string.zoek_een_app), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            shape = RoundedCornerShape(24.dp),
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFF1E293B),
-                unfocusedContainerColor = Color(0xFF1E293B),
-                focusedBorderColor = Color.White.copy(alpha = 0.2f),
-                unfocusedBorderColor = Color.White.copy(alpha = 0.1f)
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
             )
         )
 
@@ -76,7 +76,7 @@ fun AllAppsScreen(onBack: () -> Unit) {
 
         if (isLoading) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Color.White)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else {
             LazyVerticalGrid(
@@ -110,9 +110,9 @@ fun AppItem(app: InstalledApp, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .scale(scale)
-            .clip(RoundedCornerShape(40.dp))
-            .background(Color(0xFF1E293B))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(40.dp))
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -127,21 +127,21 @@ fun AppItem(app: InstalledApp, onClick: () -> Unit) {
                 contentDescription = null,
                 modifier = Modifier
                     .size(64.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(18.dp))
             )
         } else {
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.White.copy(alpha = 0.1f)),
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = app.name.take(1).uppercase(),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
@@ -155,7 +155,7 @@ fun AppItem(app: InstalledApp, onClick: () -> Unit) {
             textAlign = TextAlign.Center,
             maxLines = 2,
             lineHeight = 18.sp,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

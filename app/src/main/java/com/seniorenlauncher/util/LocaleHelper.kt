@@ -33,7 +33,7 @@ object LocaleHelper {
 
     /** BCP-47 tag voor TextToSpeech en dergelijke. */
     fun ttsTag(lang: String): String = when (lang) {
-        "en" -> "en-GB"; "fr" -> "fr-FR"; "de" -> "de-DE"; "tr" -> "tr-TR"; "ar" -> "ar"
+        "en" -> "en-AU"; "fr" -> "fr-FR"; "de" -> "de-DE"; "tr" -> "tr-TR"; "ar" -> "ar"
         else -> "nl-NL"
     }
 

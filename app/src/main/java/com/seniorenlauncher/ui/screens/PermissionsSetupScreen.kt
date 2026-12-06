@@ -170,7 +170,7 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A)) // Slate 900
+            .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
     ) {
         Column(
@@ -196,13 +196,13 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                         .width(180.dp)
                         .height(8.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.1f))
+                        .background(MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth((currentStep + 1) / categories.size.toFloat())
                             .fillMaxHeight()
-                            .background(Color(0xFF3B82F6))
+                            .background(MaterialTheme.colorScheme.primary)
                     )
                 }
             }
@@ -253,7 +253,7 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center,
                         lineHeight = 38.sp,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     
                     Spacer(modifier = Modifier.height(24.dp))
@@ -264,17 +264,17 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         lineHeight = 32.sp,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onBackground
                     )
 
                     Spacer(modifier = Modifier.height(40.dp))
 
                     // Bento-style Privacy Card
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                        shape = RoundedCornerShape(40.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        shape = RoundedCornerShape(28.dp),
                         modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Row(
                             modifier = Modifier.padding(24.dp),
@@ -291,7 +291,7 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                                 text = category.privacyNote,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFCBD5E1),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 22.sp
                             )
                         }
@@ -323,8 +323,8 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                             .fillMaxWidth()
                             .height(90.dp)
                             .scale(nextScale),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-                        shape = RoundedCornerShape(40.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981), contentColor = Color.White),
+                        shape = RoundedCornerShape(28.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -368,8 +368,8 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                             .fillMaxWidth()
                             .height(90.dp)
                             .scale(grantScale),
-                        shape = RoundedCornerShape(40.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
+                        shape = RoundedCornerShape(28.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6), contentColor = Color.White)
                     ) {
                         Text(i18n(R.string.ja_dit_is_goed), fontSize = 24.sp, fontWeight = FontWeight.Black)
                     }
@@ -384,7 +384,7 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                             i18n(R.string.nu_even_niet), 
                             fontSize = 18.sp, 
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFF94A3B8)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

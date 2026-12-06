@@ -1,6 +1,4 @@
 package com.seniorenlauncher.ui.screens.home
-import com.seniorenlauncher.R
-import com.seniorenlauncher.util.i18n
 
 import android.content.Context
 import android.content.Intent
@@ -14,7 +12,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -30,29 +27,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.seniorenlauncher.R
 import com.seniorenlauncher.data.model.QuickContact
-import com.seniorenlauncher.ui.theme.SeniorenLauncherTheme
+import com.seniorenlauncher.data.model.WeatherData
+import com.seniorenlauncher.util.Str
+import com.seniorenlauncher.util.i18n
 import java.text.SimpleDateFormat
 import java.util.*
 
 @Composable
-fun HomeTopBar(notificationCount: Int, onNotificationsClick: () -> Unit) {
+fun HomeTopBar(
+    notificationCount: Int,
+    weatherData: WeatherData? = null,
+    onNotificationsClick: () -> Unit,
+    onWeatherClick: () -> Unit = {}
+) {
     val context = LocalContext.current
-    var currentTime by remember { mutableStateOf(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())) }
-    var currentDate by remember { mutableStateOf(SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date())) }
-    
+    val locale = remember { Str.locale() }
+    var currentTime by remember { mutableStateOf(SimpleDateFormat("HH:mm", locale).format(Date())) }
+    var currentDate by remember { mutableStateOf(SimpleDateFormat("EEE, d MMM", locale).format(Date())) }
+
     var batteryLevel by remember { mutableIntStateOf(100) }
     var isCharging by remember { mutableStateOf(false) }
     var isWifiConnected by remember { mutableStateOf(false) }
@@ -60,9 +65,10 @@ fun HomeTopBar(notificationCount: Int, onNotificationsClick: () -> Unit) {
     LaunchedEffect(Unit) {
         while (true) {
             val now = Date()
-            currentTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
-            currentDate = SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(now)
-            
+            val loc = Str.locale()
+            currentTime = SimpleDateFormat("HH:mm", loc).format(now)
+            currentDate = SimpleDateFormat("EEE, d MMM", loc).format(now)
+
             val batteryStatus: Intent? = IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { filter ->
                 context.registerReceiver(null, filter)
             }
@@ -75,122 +81,156 @@ fun HomeTopBar(notificationCount: Int, onNotificationsClick: () -> Unit) {
             val capabilities = connectivityManager.getNetworkCapabilities(network)
             isWifiConnected = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
 
-            kotlinx.coroutines.delay(60000)
+            kotlinx.coroutines.delay(30000)
         }
     }
 
-    Surface(
-        color = Color.Transparent,
+    // Compact Glanceable Hero Card
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 2.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Links: Status Capsule (Glass Effect)
-                Surface(
-                    shape = RoundedCornerShape(30.dp),
-                    color = Color(0xFF1E293B).copy(alpha = 0.6f),
-                    modifier = Modifier.weight(1f).height(58.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        Icon(
-                            imageVector = if (isCharging) Icons.Default.BatteryChargingFull else if (batteryLevel < 20) Icons.Default.BatteryAlert else Icons.Default.BatteryFull,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                            tint = if (batteryLevel < 20 && !isCharging) Color(0xFFEF4444) else Color(0xFF10B981)
-                        )
-                        Text(
-                            text = "$batteryLevel%",
-                            fontSize = 18.sp,
-                            maxLines = 1,
-                            fontWeight = FontWeight.Black,
-                            color = Color.White
-                        )
-                        Box(Modifier.width(1.dp).height(20.dp).background(Color.White.copy(alpha = 0.2f)))
-                        Icon(
-                            imageVector = if (isWifiConnected) Icons.Default.Wifi else Icons.Default.SignalCellularAlt,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                            tint = Color.White.copy(alpha = 0.7f)
-                        )
-                    }
+                // Left: Time & Date
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = currentTime,
+                        maxLines = 1,
+                        softWrap = false,
+                        fontSize = 38.sp,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        letterSpacing = (-1).sp,
+                        lineHeight = 40.sp
+                    )
+                    Text(
+                        text = currentDate,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
-                // Rechts: Notification Avatar (Glass Effect)
-                Surface(
-                    onClick = onNotificationsClick,
-                    modifier = Modifier.size(58.dp),
-                    shape = CircleShape,
-                    color = Color(0xFF1E293B).copy(alpha = 0.6f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                // Right: Weather pill + Battery/Wi-Fi + Notification Bell
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Default.Notifications,
-                            contentDescription = i18n(R.string.meldingen_2),
-                            modifier = Modifier.size(28.dp),
-                            tint = if (notificationCount > 0) Color(0xFF6366F1) else Color.White.copy(alpha = 0.5f)
-                        )
-                        if (notificationCount > 0) {
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (weatherData != null) {
                             Surface(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(2.dp)
-                                    .size(22.dp),
-                                shape = CircleShape,
-                                color = Color(0xFFEF4444),
-                                border = BorderStroke(2.dp, Color(0xFF0F172A))
+                                onClick = onWeatherClick,
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
                                     Text(
-                                        "$notificationCount",
-                                        color = Color.White,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Black
+                                        text = getHomeWeatherEmoji(weatherData.iconUrl),
+                                        fontSize = 14.sp
                                     )
+                                    Text(
+                                        text = "${weatherData.temp.toInt()}°",
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (isCharging) Icons.Default.BatteryChargingFull
+                                else if (batteryLevel < 20) Icons.Default.BatteryAlert
+                                else Icons.Default.BatteryFull,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = if (batteryLevel < 20 && !isCharging) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.secondary
+                            )
+                            Text(
+                                text = "$batteryLevel%",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Icon(
+                                imageVector = if (isWifiConnected) Icons.Default.Wifi else Icons.Default.SignalCellularAlt,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = if (isWifiConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    // Notification Bell
+                    Surface(
+                        onClick = onNotificationsClick,
+                        modifier = Modifier.size(50.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (notificationCount > 0) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Notifications,
+                                contentDescription = i18n(R.string.meldingen_2),
+                                modifier = Modifier.size(24.dp),
+                                tint = if (notificationCount > 0) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (notificationCount > 0) {
+                                Surface(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(3.dp)
+                                        .size(19.dp),
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.error,
+                                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.surface)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = "$notificationCount",
+                                            color = Color.White,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Black
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-
-            Spacer(Modifier.height(6.dp))
-
-            // Midden: Klok op volle breedte zodat hij nooit in de knel komt
-            Text(
-                currentTime,
-                maxLines = 1,
-                softWrap = false,
-                fontSize = 46.sp,
-                fontWeight = FontWeight.W900,
-                color = Color.White,
-                letterSpacing = (-1.5).sp
-            )
-            Text(
-                currentDate.uppercase(),
-                maxLines = 2,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Black,
-                color = Color(0xFF6366F1),
-                letterSpacing = 1.5.sp
-            )
         }
     }
 }
@@ -200,45 +240,35 @@ fun HomeSOSButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(36.dp),
-        color = Color(0xFFEF4444),
-        shadowElevation = 12.dp
+        shape = RoundedCornerShape(22.dp),
+        color = Color(0xFFDC2626),
+        shadowElevation = 6.dp
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 68.dp)
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(Color(0xFFEF4444), Color(0xFF991B1B))
-                    )
-                )
-                .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(36.dp))
+                .heightIn(min = 64.dp)
                 .padding(horizontal = 20.dp, vertical = 12.dp),
-            contentAlignment = Alignment.Center
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    Icons.Default.HealthAndSafety,
-                    contentDescription = null,
-                    modifier = Modifier.size(34.dp),
-                    tint = Color.White
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    i18n(R.string.sos_hulp_nodig),
-                    fontSize = 22.sp,
-                    lineHeight = 26.sp,
-                    maxLines = 2,
-                    fontWeight = FontWeight.W900,
-                    color = Color.White,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    letterSpacing = 0.8.sp
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.HealthAndSafety,
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+                tint = Color.White
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = i18n(R.string.sos_hulp_nodig),
+                fontSize = 20.sp,
+                lineHeight = 24.sp,
+                maxLines = 2,
+                fontWeight = FontWeight.Black,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                letterSpacing = 0.5.sp
+            )
         }
     }
 }
@@ -252,35 +282,44 @@ fun HomeStatusCard(
         onClick = onMedsClick,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        shape = RoundedCornerShape(36.dp),
-        color = Color(0xFF10B981).copy(alpha = 0.15f),
-        border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.3f))
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f))
     ) {
         Row(
-            Modifier.padding(28.dp).fillMaxWidth(),
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(64.dp).background(Color(0xFF10B981).copy(alpha = 0.2f), CircleShape),
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text("💊", fontSize = 36.sp)
+                Icon(
+                    imageVector = Icons.Default.Medication,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
             }
-            Spacer(Modifier.width(24.dp))
+            Spacer(Modifier.width(14.dp))
             Column {
                 Text(
-                    i18n(R.string.herinnering_2),
-                    fontSize = 13.sp,
+                    text = i18n(R.string.herinnering_2),
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Black,
-                    letterSpacing = 1.5.sp,
-                    color = Color(0xFF10B981)
+                    letterSpacing = 1.sp,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Text(
-                    i18n(R.string.nog_medicijnen, pendingMedsCount), 
-                    fontSize = 22.sp, 
+                    text = i18n(R.string.nog_medicijnen, pendingMedsCount),
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
         }
@@ -309,9 +348,9 @@ fun HomeModeSwitcher(
     onSelectSpeedDial: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = Color(0xFF1E293B),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -326,7 +365,8 @@ fun HomeModeSwitcher(
                 selected = !isSpeedDial,
                 label = i18n(R.string.home_tab_apps),
                 icon = Icons.Default.Apps,
-                activeColor = Color(0xFF3B82F6),
+                activeColor = MaterialTheme.colorScheme.primary,
+                activeContentColor = MaterialTheme.colorScheme.onPrimary,
                 onClick = onSelectApps,
                 modifier = Modifier.weight(1f)
             )
@@ -334,7 +374,8 @@ fun HomeModeSwitcher(
                 selected = isSpeedDial,
                 label = if (speedDialCount > 0) "${i18n(R.string.home_tab_speed_dial)} ($speedDialCount)" else i18n(R.string.home_tab_speed_dial),
                 icon = Icons.Default.Call,
-                activeColor = Color(0xFF10B981),
+                activeColor = MaterialTheme.colorScheme.secondary,
+                activeContentColor = MaterialTheme.colorScheme.onSecondary,
                 onClick = onSelectSpeedDial,
                 modifier = Modifier.weight(1f)
             )
@@ -346,14 +387,15 @@ fun HomeModeSwitcher(
 private fun HomeModeTab(
     selected: Boolean,
     label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     activeColor: Color,
+    activeContentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(18.dp),
         color = if (selected) activeColor else Color.Transparent,
         modifier = modifier.heightIn(min = 50.dp)
     ) {
@@ -365,8 +407,8 @@ private fun HomeModeTab(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = if (selected) Color.White else Color(0xFFCBD5E1)
+                modifier = Modifier.size(21.dp),
+                tint = if (selected) activeContentColor else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -375,7 +417,7 @@ private fun HomeModeTab(
                 fontWeight = FontWeight.Black,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = if (selected) Color.White else Color(0xFFCBD5E1)
+                color = if (selected) activeContentColor else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -393,17 +435,17 @@ fun SpeedDialTile(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.94f else 1f,
+        targetValue = if (pressed) 0.95f else 1f,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f),
         label = "speedDialScale"
     )
     val tileColor = Color(contact.color)
     val compact = heightOverride < 120.dp
-    val cornerRadius = if (compact) 28.dp else 36.dp
+    val cornerRadius = if (compact) 20.dp else 24.dp
     val avatarSize = when {
         compact -> 48.dp
         small -> 54.dp
-        else -> 68.dp
+        else -> 66.dp
     }
 
     Box(
@@ -412,23 +454,16 @@ fun SpeedDialTile(
             .height(heightOverride)
             .scale(scale)
             .shadow(
-                elevation = if (pressed) 2.dp else 8.dp,
+                elevation = if (pressed) 1.dp else 4.dp,
                 shape = RoundedCornerShape(cornerRadius),
-                ambientColor = tileColor.copy(alpha = 0.3f),
-                spotColor = tileColor
+                ambientColor = Color.Black.copy(alpha = 0.08f),
+                spotColor = Color.Black.copy(alpha = 0.08f)
             )
             .clip(RoundedCornerShape(cornerRadius))
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        tileColor.copy(alpha = 0.88f),
-                        tileColor.copy(alpha = 0.98f)
-                    )
-                )
-            )
+            .background(MaterialTheme.colorScheme.surface)
             .border(
-                width = 1.dp,
-                color = Color.White.copy(alpha = 0.2f),
+                width = 1.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(cornerRadius)
             )
             .combinedClickable(
@@ -452,22 +487,22 @@ fun SpeedDialTile(
                     modifier = Modifier
                         .size(avatarSize)
                         .clip(CircleShape)
-                        .border(2.dp, Color.White.copy(alpha = 0.85f), CircleShape)
+                        .border(2.5.dp, tileColor, CircleShape)
                 )
             } else {
                 Box(
                     modifier = Modifier
                         .size(avatarSize)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.2f))
-                        .border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape),
+                        .background(tileColor.copy(alpha = 0.16f))
+                        .border(2.dp, tileColor, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     val displayGlyph = contact.emoji.ifBlank { contact.name.take(1).uppercase() }
                     Text(
                         text = displayGlyph,
-                        fontSize = if (compact) 24.sp else if (small) 28.sp else 34.sp,
-                        color = Color.White,
+                        fontSize = if (compact) 22.sp else if (small) 26.sp else 32.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Black
                     )
                 }
@@ -479,35 +514,34 @@ fun SpeedDialTile(
                 mutableStateOf(if (compact || small) 15f else 18f)
             }
             Text(
-                text = contact.name.uppercase(),
+                text = contact.name,
                 fontSize = labelSize.sp,
-                fontWeight = FontWeight.Black,
-                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
-                letterSpacing = 0.5.sp,
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { if (it.hasVisualOverflow && labelSize > 10f) labelSize -= 1f }
             )
         }
 
-        // Top-right green call badge so users know a tap calls immediately
+        // Top-right green call badge
         Surface(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(10.dp)
-                .size(if (compact) 26.dp else 32.dp),
+                .size(if (compact) 26.dp else 30.dp),
             shape = CircleShape,
-            color = Color(0xFF10B981),
-            border = BorderStroke(1.5.dp, Color.White)
+            color = Color(0xFF059669),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.surface)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Default.Call,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(if (compact) 14.dp else 18.dp)
+                    modifier = Modifier.size(if (compact) 14.dp else 16.dp)
                 )
             }
         }
@@ -518,8 +552,7 @@ fun SpeedDialTile(
                     .align(Alignment.TopStart)
                     .padding(10.dp),
                 shape = RoundedCornerShape(10.dp),
-                color = Color(0xFFEF4444),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.7f))
+                color = MaterialTheme.colorScheme.error
             ) {
                 Text(
                     text = "SOS",

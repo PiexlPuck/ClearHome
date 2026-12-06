@@ -84,7 +84,7 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF0F172A)
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             Modifier
@@ -107,7 +107,7 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                     Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.LocationOff, null, tint = Color(0xFFEF4444), modifier = Modifier.size(32.dp))
                         Spacer(Modifier.width(16.dp))
-                        Text(i18n(R.string.locatie_toegang_nodig), color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        Text(i18n(R.string.locatie_toegang_nodig), color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Black, fontSize = 20.sp)
                     }
                 }
             }
@@ -128,9 +128,9 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                         indication = null,
                         onClick = { showLocationDialog = true }
                     ),
-                shape = RoundedCornerShape(40.dp),
-                color = Color(0xFF1E293B),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 24.dp),
@@ -139,25 +139,25 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                 ) {
                     Icon(Icons.Default.LocationOn, null, tint = Color(0xFF6366F1), modifier = Modifier.size(28.dp))
                     Spacer(Modifier.width(12.dp))
-                    Text(i18n(R.string.andere_stad_kiezen), fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
+                    Text(i18n(R.string.andere_stad_kiezen), fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 
             if (weatherData == null) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { 
-                    CircularProgressIndicator(color = Color.White) 
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) 
                 }
             } else {
                 val data = weatherData!!
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     SafetyTrafficLight(safetyStatus, data.temp)
                     
-                    // Main Weather Display (Bento Style)
+                    // Main Weather Display
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(40.dp),
-                        color = Color(0xFF1E293B),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(i18n(R.string.kledingadvies), fontSize = 14.sp, fontWeight = FontWeight.Black, color = Color(0xFF6366F1), letterSpacing = 2.sp)
@@ -209,7 +209,7 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                     if (data.activityAdvice.isNotEmpty()) AdviceCard(data.activityAdvice, Color(0xFF8B5CF6), "🚶")
                     if (data.uvAdvice.isNotEmpty()) AdviceCard(data.uvAdvice, Color(0xFFF59E0B), "☀️")
 
-                    Text(i18n(R.string.dagdelen), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(top = 8.dp))
+                    Text(i18n(R.string.dagdelen), fontSize = 22.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.padding(top = 8.dp))
                     dayParts.forEach { part -> DayPartCard(part) }
                     
                     Spacer(Modifier.height(32.dp))
@@ -245,7 +245,7 @@ fun AdviceCard(text: String, accentColor: Color, icon: String) {
                 Text(icon, fontSize = 32.sp)
             }
             Spacer(Modifier.width(20.dp))
-            Text(text, fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Text(text, fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -276,9 +276,9 @@ fun SafetyTrafficLight(status: SafetyStatus, temp: Double) {
 fun DayPartCard(part: DayPartForecast) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(40.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             Modifier.padding(24.dp),
@@ -287,12 +287,12 @@ fun DayPartCard(part: DayPartForecast) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(part.label.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, letterSpacing = 1.sp)
-                Text(part.condition, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(part.condition, fontSize = 22.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(getWeatherEmoji(part.icon), fontSize = 44.sp)
                 Spacer(Modifier.width(20.dp))
-                Text("${part.temp}°", fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text("${part.temp}°", fontSize = 32.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -310,12 +310,12 @@ fun LocationDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             Modifier.fillMaxWidth().fillMaxHeight(0.8f),
-            shape = RoundedCornerShape(40.dp),
-            color = Color(0xFF1E293B), // Slate 800
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Column(Modifier.padding(24.dp)) {
-                Text(i18n(R.string.locatie_kiezen), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.locatie_kiezen), fontSize = 28.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(16.dp))
                 
                 OutlinedTextField(
@@ -323,19 +323,19 @@ fun LocationDialog(
                     onValueChange = { query = it }, 
                     modifier = Modifier.fillMaxWidth(), 
                     label = { Text(i18n(R.string.zoek_stad), fontWeight = FontWeight.Bold) },
-                    shape = RoundedCornerShape(40.dp),
+                    shape = RoundedCornerShape(24.dp),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
                         unfocusedContainerColor = Color.Transparent,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 
                 Button(
                     onClick = { onSearch(query); query = "" }, 
                     modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).height(70.dp),
-                    shape = RoundedCornerShape(40.dp),
+                    shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) { 
                     Text(i18n(R.string.zoeken_toevoegen), fontWeight = FontWeight.Black) 
@@ -347,14 +347,14 @@ fun LocationDialog(
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onSelect(loc) },
                             shape = RoundedCornerShape(20.dp),
-                            color = Color.White.copy(alpha = 0.05f)
+                            color = MaterialTheme.colorScheme.surfaceVariant
                         ) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.LocationCity, null, tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(12.dp))
-                                Text(loc.cityName, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.weight(1f))
+                                Text(loc.cityName, fontSize = 20.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                                 IconButton(onClick = { onDelete(loc) }) { 
-                                    Icon(Icons.Default.Delete, null, tint = Color.White.copy(alpha = 0.3f)) 
+                                    Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) 
                                 }
                             }
                         }
@@ -362,7 +362,7 @@ fun LocationDialog(
                 }
                 
                 TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(60.dp)) { 
-                    Text(i18n(R.string.sluiten), color = Color.White.copy(alpha = 0.6f), fontWeight = FontWeight.Black)
+                    Text(i18n(R.string.sluiten), color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Black)
                 }
             }
         }

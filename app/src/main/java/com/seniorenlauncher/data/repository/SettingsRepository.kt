@@ -49,7 +49,7 @@ class SettingsRepository(private val context: Context) {
         val lastUpdateDay = prefs[LAST_STEPS_UPDATE_DAY] ?: -1
         
         AppSettings(
-            theme = try { AppTheme.valueOf(prefs[THEME] ?: AppTheme.CLASSIC.name) } catch(e: Exception) { AppTheme.CLASSIC },
+            theme = try { AppTheme.valueOf(prefs[THEME] ?: AppTheme.LIGHT.name) } catch(e: Exception) { AppTheme.LIGHT },
             layout = try { LayoutType.valueOf(prefs[LAYOUT] ?: LayoutType.GRID_2x3.name) } catch(e: Exception) { LayoutType.GRID_2x3 },
             fontSize = prefs[FONT_SIZE] ?: 18,
             language = prefs[LANGUAGE] ?: "en",

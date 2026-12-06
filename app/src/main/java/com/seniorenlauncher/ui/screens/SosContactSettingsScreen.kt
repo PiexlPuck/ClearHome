@@ -45,7 +45,7 @@ fun SosContactSettingsScreen(onBack: () -> Unit) {
     
     var showAddDialog by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 8.dp)) {
         ScreenHeader(title = i18n(R.string.sos_instellingen), onBack = onBack)
         
         Text(
@@ -53,7 +53,7 @@ fun SosContactSettingsScreen(onBack: () -> Unit) {
             modifier = Modifier.padding(bottom = 16.dp, start = 8.dp, end = 8.dp),
             fontSize = 18.sp,
             lineHeight = 24.sp,
-            color = Color.White.copy(alpha = 0.7f)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -61,14 +61,14 @@ fun SosContactSettingsScreen(onBack: () -> Unit) {
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-                        shape = RoundedCornerShape(40.dp),
+                        shape = RoundedCornerShape(28.dp),
                         colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f)),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.3f))
                     ) {
                         Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(i18n(R.string.geen_contacten), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color(0xFFEF4444))
                             Spacer(Modifier.height(8.dp))
-                            Text(i18n(R.string.voeg_minimaal_n_persoon_toe), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Color.White)
+                            Text(i18n(R.string.voeg_minimaal_n_persoon_toe), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -77,9 +77,9 @@ fun SosContactSettingsScreen(onBack: () -> Unit) {
             items(sosContacts) { contact ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(40.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B).copy(alpha = 0.5f)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(60.dp).background(Color(0xFFEF4444), CircleShape), contentAlignment = Alignment.Center) {
@@ -87,15 +87,15 @@ fun SosContactSettingsScreen(onBack: () -> Unit) {
                         }
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(contact.name, fontWeight = FontWeight.Black, fontSize = 22.sp, color = Color.White)
-                            Text(contact.phoneNumber, fontSize = 16.sp, color = Color.White.copy(alpha = 0.6f))
+                            Text(contact.name, fontWeight = FontWeight.Black, fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurface)
+                            Text(contact.phoneNumber, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = {
                             scope.launch {
                                 dao.delete(contact) // Verwijder volledig uit SOS lijst
                             }
                         }) {
-                            Icon(Icons.Default.Delete, i18n(R.string.verwijder_2), tint = Color.White.copy(alpha = 0.3f), modifier = Modifier.size(32.dp))
+                            Icon(Icons.Default.Delete, i18n(R.string.verwijder_2), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
                         }
                     }
                 }
@@ -104,9 +104,9 @@ fun SosContactSettingsScreen(onBack: () -> Unit) {
 
         Button(
             onClick = { showAddDialog = true },
-            modifier = Modifier.fillMaxWidth().height(90.dp).padding(vertical = 8.dp),
-            shape = RoundedCornerShape(40.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+            modifier = Modifier.fillMaxWidth().height(84.dp).padding(vertical = 8.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444), contentColor = Color.White)
         ) {
             Icon(Icons.Default.PersonAdd, null, modifier = Modifier.size(32.dp))
             Spacer(Modifier.width(12.dp))

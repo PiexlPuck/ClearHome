@@ -592,4 +592,13 @@
     <string name="contact_bewerken">Contact bewerken</string>
     <string name="foto_verwijderen">Foto verwijderen</string>
     <string name="symbool_kiezen">Of kies een symbool</string>
+    <string name="warm_licht_thema">Warm licht (Standaard)</string>
+    <string name="inst_sectie_uiterlijk">Uiterlijk &amp; Weergave</string>
+    <string name="inst_sectie_uiterlijk_sub">Thema, lettergrootte en spraak</string>
+    <string name="inst_sectie_startscherm">Startscherm &amp; Snelkiezen</string>
+    <string name="inst_sectie_startscherm_sub">Indeling, snelkies-contacten en zichtbare apps</string>
+    <string name="inst_sectie_veiligheid">Veiligheid &amp; SOS</string>
+    <string name="inst_sectie_veiligheid_sub">Noodcontacten, pincode en beveiliging</string>
+    <string name="inst_sectie_taal_app">Taal &amp; Over ClearHome</string>
+    <string name="inst_sectie_taal_app_sub">Taal, installatiehulp en privacy</string>
 </resources>

@@ -137,8 +137,10 @@ fun SeniorColorsStep(onNext: () -> Unit, settingsVm: SettingsViewModel) {
             Text(i18n(R.string.welkom_welke_kleuren_vindt_u), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(32.dp))
             
+            SeniorThemeCard(i18n(R.string.warm_licht_thema), AppTheme.LIGHT, settings.theme == AppTheme.LIGHT) { settingsVm.updateTheme(AppTheme.LIGHT) }
+            Spacer(Modifier.height(16.dp))
             SeniorThemeCard(i18n(R.string.klassiek_zacht), AppTheme.CLASSIC, settings.theme == AppTheme.CLASSIC) { settingsVm.updateTheme(AppTheme.CLASSIC) }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
             SeniorThemeCard(i18n(R.string.hoog_contrast_fel), AppTheme.HIGH_CONTRAST, settings.theme == AppTheme.HIGH_CONTRAST) { settingsVm.updateTheme(AppTheme.HIGH_CONTRAST) }
             Spacer(Modifier.height(16.dp))
         }
@@ -157,19 +159,23 @@ fun SeniorColorsStep(onNext: () -> Unit, settingsVm: SettingsViewModel) {
 
 @Composable
 fun SeniorThemeCard(label: String, theme: AppTheme, selected: Boolean, onClick: () -> Unit) {
-    val bgColor = if (theme == AppTheme.HIGH_CONTRAST) Color.Black else Color(0xFFF0F2F5)
-    val textColor = if (theme == AppTheme.HIGH_CONTRAST) Color.Yellow else Color.Black
+    val (bgColor, textColor) = when (theme) {
+        AppTheme.LIGHT -> Color(0xFFF6F7F9) to Color(0xFF0F172A)
+        AppTheme.CLASSIC -> Color(0xFF0F172A) to Color.White
+        AppTheme.HIGH_CONTRAST -> Color.Black to Color.Yellow
+    }
     
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(140.dp)
+            .height(110.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(24.dp),
-        border = if (selected) androidx.compose.foundation.BorderStroke(4.dp, MaterialTheme.colorScheme.primary) else null
+        border = if (selected) androidx.compose.foundation.BorderStroke(4.dp, MaterialTheme.colorScheme.primary)
+        else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Box(Modifier.fillMaxSize().background(bgColor), contentAlignment = Alignment.Center) {
-            Text(label, color = textColor, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = textColor, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

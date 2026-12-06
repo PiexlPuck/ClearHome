@@ -1,4 +1,4 @@
-# Privacy Policy — ClearHome (v1.0.0)
+# Privacy Policy — ClearHome (v2.0.0)
 
 ## Summary
 ClearHome is designed with a **Privacy by Design** approach. We operate **no external backend servers** and collect **no analytics, ads, or user profiles**.
@@ -13,7 +13,6 @@ ClearHome is designed with a **Privacy by Design** approach. We operate **no ext
 ClearHome only connects to the internet for explicit user-facing features, using HTTPS:
 1. **Weather & Safety Advice (`api.open-meteo.com`):** GPS coordinates are rounded to 2 decimal places (~1.1 km city-level accuracy) before sending so your exact home address is never shared.
 2. **Security Updates (`api.github.com`):** Checks for official releases at `PiexlPuck/senioren-launcher` over HTTPS and verifies package name, version, SHA-256 digest, and signing certificate before installing.
-3. **Internet Radio (`radio-browser.info` & public station streams):** Only used when you search for or play radio stations.
 
 ## External Communication (SMS)
 Remote caregiver commands only respond to trusted SOS contacts that you explicitly configure (with country-code-aware E.164 phone matching). Sensitive codes such as `#PIN` are masked in the SMS inbox and stored locally using a salted SHA-256 hash.

@@ -140,7 +140,7 @@ fun CalendarScreen(onBack: () -> Unit) {
 
     val groupedEvents = remember(events) { groupEventsByDay(events, localeNl) }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 8.dp)) {
         ScreenHeader(title = i18n(R.string.agenda), onBack = onBack)
         
         if (!canDrawOverlays) {
@@ -149,14 +149,14 @@ fun CalendarScreen(onBack: () -> Unit) {
                     val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
                     context.startActivity(intent)
                 },
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(40.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.14f)),
+                shape = RoundedCornerShape(24.dp),
                 border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f))
             ) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Warning, null, tint = Color(0xFFEF4444), modifier = Modifier.size(32.dp))
                     Spacer(Modifier.width(16.dp))
-                    Text(i18n(R.string.zet_verschijnen_bovenop_aan_voor), fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
+                    Text(i18n(R.string.zet_verschijnen_bovenop_aan_voor), fontSize = 16.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground)
                 }
             }
         }
@@ -239,8 +239,8 @@ fun CalendarScreen(onBack: () -> Unit) {
                     onClick = { showAddDialog = true },
                     interactionSource = interactionSource,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).fillMaxWidth().height(80.dp).scale(scale),
-                    shape = RoundedCornerShape(40.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Icon(Icons.Default.Add, null)
                     Spacer(Modifier.width(12.dp))
@@ -443,16 +443,16 @@ fun EventCard(event: CalendarEventInfo, onClick: () -> Unit, onLongClick: () -> 
                 onClick = onClick,
                 onLongClick = onLongClick
             ),
-        shape = RoundedCornerShape(40.dp), 
-        color = if (isPast) Color(0xFF1E293B).copy(alpha = 0.4f) else Color(0xFF1E293B).copy(alpha = 0.8f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+        shape = RoundedCornerShape(24.dp), 
+        color = if (isPast) MaterialTheme.colorScheme.surface.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(text = if (event.isAllDay) i18n(R.string.hele_dag) else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(event.startTime)), fontSize = 24.sp, fontWeight = FontWeight.Black, color = if (isPast) Color.Gray else MaterialTheme.colorScheme.primary, modifier = Modifier.width(70.dp))
+            Text(text = if (event.isAllDay) i18n(R.string.hele_dag) else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(event.startTime)), fontSize = 24.sp, fontWeight = FontWeight.Black, color = if (isPast) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary, modifier = Modifier.width(70.dp))
             Spacer(Modifier.width(12.dp))
-            Box(Modifier.width(2.dp).height(40.dp).background(if (isPast) Color.Gray else MaterialTheme.colorScheme.primary))
+            Box(Modifier.width(2.dp).height(40.dp).background(if (isPast) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.primary))
             Spacer(Modifier.width(20.dp))
-            Text(text = event.title, fontSize = 22.sp, fontWeight = FontWeight.Black, color = if (isPast) Color.Gray else MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f))
+            Text(text = event.title, fontSize = 22.sp, fontWeight = FontWeight.Black, color = if (isPast) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         }
     }
 }

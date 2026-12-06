@@ -102,7 +102,7 @@ fun MessagesScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF0F172A)
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             Modifier
@@ -123,18 +123,18 @@ fun MessagesScreen(
                 }
                 
                 Surface(
-                    color = Color(0xFF1E293B),
-                    shape = RoundedCornerShape(40.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.padding(bottom = 16.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
                         IconButton(onClick = { if (textZoom > 0.8f) textZoom -= 0.1f }) {
-                            Icon(Icons.Default.Remove, i18n(R.string.kleiner), tint = Color.White)
+                            Icon(Icons.Default.Remove, i18n(R.string.kleiner), tint = MaterialTheme.colorScheme.onSurface)
                         }
-                        Text("A", fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
+                        Text("A", fontSize = 16.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                         IconButton(onClick = { if (textZoom < 1.8f) textZoom += 0.1f }) {
-                            Icon(Icons.Default.Add, i18n(R.string.groter), tint = Color.White)
+                            Icon(Icons.Default.Add, i18n(R.string.groter), tint = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -214,7 +214,7 @@ fun ConversationOverview(messagesVm: MessagesViewModel, onConversationClick: (Co
         }
 
         if (isLoading && conversations.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color.White) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 items(conversations) { conv ->
@@ -238,9 +238,9 @@ fun ConversationItem(conv: Conversation, onClick: (Conversation) -> Unit, zoom: 
     Surface(
         onClick = { onClick(conv) },
         interactionSource = interactionSource,
-        shape = RoundedCornerShape(40.dp),
-        color = if (conv.isRead) Color(0xFF1E293B) else Color(0xFF334155),
-        border = BorderStroke(1.dp, if (conv.isRead) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(24.dp),
+        color = if (conv.isRead) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primaryContainer,
+        border = BorderStroke(1.dp, if (conv.isRead) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
         modifier = Modifier.fillMaxWidth().scale(scale)
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -259,7 +259,7 @@ fun ConversationItem(conv: Conversation, onClick: (Conversation) -> Unit, zoom: 
                         conv.contactName ?: conv.address,
                         fontSize = (22 * zoom).sp,
                         fontWeight = FontWeight.Black,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -268,9 +268,9 @@ fun ConversationItem(conv: Conversation, onClick: (Conversation) -> Unit, zoom: 
                         Box(Modifier.size(12.dp).background(Color(0xFF10B981), CircleShape))
                     }
                 }
-                Text(conv.snippet, fontSize = (18 * zoom).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Color.White.copy(alpha = 0.6f))
+                Text(conv.snippet, fontSize = (18 * zoom).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(formatTime(conv.date), fontSize = (14 * zoom).sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.4f))
+            Text(formatTime(conv.date), fontSize = (14 * zoom).sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -298,9 +298,9 @@ fun ChatScreen(address: String, messagesVm: MessagesViewModel, zoom: Float) {
 
         Surface(
             modifier = Modifier.padding(vertical = 16.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
-            shape = RoundedCornerShape(40.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(28.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextField(
@@ -347,9 +347,9 @@ fun ChatScreen(address: String, messagesVm: MessagesViewModel, zoom: Float) {
 @Composable
 fun MessageBubble(message: SmsMessage, zoom: Float) {
     val isSent = message.isSent
-    val bubbleColor = if (isSent) Color(0xFF6366F1) else Color(0xFF1E293B)
-    val textColor = Color.White
-    val borderColor = if (isSent) Color.White.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.1f)
+    val bubbleColor = if (isSent) Color(0xFF6366F1) else MaterialTheme.colorScheme.surface
+    val textColor = if (isSent) Color.White else MaterialTheme.colorScheme.onSurface
+    val borderColor = if (isSent) Color.White.copy(alpha = 0.2f) else MaterialTheme.colorScheme.outlineVariant
 
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = if (isSent) Alignment.End else Alignment.Start) {
         Surface(

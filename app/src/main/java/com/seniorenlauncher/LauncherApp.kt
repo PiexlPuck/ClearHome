@@ -93,7 +93,6 @@ class LauncherApp : Application() {
             smsChannel,
             alarmChannel,
             calendarChannel,
-            NotificationChannel(CH_RADIO, i18n(R.string.radio_speler), NotificationManager.IMPORTANCE_LOW),
             NotificationChannel(CH_BATTERY, i18n(R.string.batterij), NotificationManager.IMPORTANCE_DEFAULT),
             NotificationChannel(CH_GENERAL, i18n(R.string.algemeen), NotificationManager.IMPORTANCE_DEFAULT)
         ))
@@ -106,7 +105,6 @@ class LauncherApp : Application() {
         const val CH_ALARM = "alarm_channel_v3"
         const val CH_SMS = "sms_v5"
         const val CH_CALENDAR = "calendar_reminder_channel_v5"
-        const val CH_RADIO = "radio_channel"
         const val CH_BATTERY = "battery_channel"
         const val CH_GENERAL = "general_channel"
     }

@@ -143,7 +143,7 @@ fun LanguageSelectionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A)) // Slate 900
+            .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
             .padding(24.dp)
             .verticalScroll(rememberScrollState()),
@@ -156,7 +156,7 @@ fun LanguageSelectionScreen(
             Icons.Default.Language,
             contentDescription = null,
             modifier = Modifier.size(80.dp),
-            tint = Color(0xFF3B82F6)
+            tint = MaterialTheme.colorScheme.primary
         )
 
         Spacer(Modifier.height(24.dp))
@@ -166,7 +166,7 @@ fun LanguageSelectionScreen(
             fontSize = 32.sp,
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
             lineHeight = 40.sp
         )
 
@@ -177,7 +177,7 @@ fun LanguageSelectionScreen(
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
-            color = Color(0xFFCBD5E1)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(Modifier.height(36.dp))
@@ -197,20 +197,23 @@ fun LanguageSelectionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
-                    .height(88.dp)
+                    .height(84.dp)
                     .scale(scale),
-                shape = RoundedCornerShape(40.dp),
+                shape = RoundedCornerShape(28.dp),
                 border = BorderStroke(
-                    width = if (isCurrent) 2.dp else 1.dp,
-                    color = if (isCurrent) Color(0xFF3B82F6) else Color.White.copy(alpha = 0.15f)
+                    width = if (isCurrent) 2.5.dp else 1.dp,
+                    color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                 ),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E293B))
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Text(
                     text = name,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -227,7 +230,7 @@ fun PrivacyConsentScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A)) // Slate 900
+            .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
             .padding(24.dp)
             .verticalScroll(rememberScrollState()),
@@ -239,7 +242,7 @@ fun PrivacyConsentScreen(
             Icons.Default.PrivacyTip,
             contentDescription = null,
             modifier = Modifier.size(80.dp),
-            tint = Color(0xFF3B82F6)
+            tint = MaterialTheme.colorScheme.primary
         )
         
         Spacer(Modifier.height(32.dp))
@@ -249,7 +252,7 @@ fun PrivacyConsentScreen(
             fontSize = 32.sp,
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
             lineHeight = 40.sp
         )
         
@@ -257,9 +260,9 @@ fun PrivacyConsentScreen(
         
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)), // Slate 800
-            shape = RoundedCornerShape(40.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(28.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Column(Modifier.padding(24.dp)) {
                 PrivacyPoint(
@@ -293,7 +296,7 @@ fun PrivacyConsentScreen(
             text = i18n(R.string.door_op_de_knop_hieronder),
             fontSize = 15.sp,
             textAlign = TextAlign.Center,
-            color = Color(0xFFCBD5E1),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
             fontWeight = FontWeight.Medium
         )
@@ -312,10 +315,10 @@ fun PrivacyConsentScreen(
             interactionSource = interactionSource,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(90.dp)
+                .height(84.dp)
                 .scale(scale),
-            shape = RoundedCornerShape(40.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
+            shape = RoundedCornerShape(28.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
         ) {
             Text(stringResource(R.string.privacy_accept).uppercase(), fontSize = 24.sp, fontWeight = FontWeight.Black)
         }
@@ -323,9 +326,9 @@ fun PrivacyConsentScreen(
         Spacer(Modifier.height(12.dp))
 
         TextButton(onClick = onChangeLanguage) {
-            Icon(Icons.Default.Language, contentDescription = null, tint = Color(0xFF94A3B8), modifier = Modifier.size(20.dp))
+            Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Taal / Language", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8))
+            Text("Taal / Language", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         
         Spacer(Modifier.height(16.dp))
@@ -337,7 +340,7 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A)) // Slate 900
+            .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
@@ -350,15 +353,15 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
             lineHeight = 42.sp,
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(bottom = 32.dp)
         )
         
         Card(
             modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)), // Slate 800
-            shape = RoundedCornerShape(40.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(28.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Text(
                 i18n(R.string.de_setup_bestaat_uit_twee),
@@ -366,7 +369,7 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -427,12 +430,12 @@ fun ContactPickerDialog(onDismiss: () -> Unit, onContactSelected: (String, Strin
     Dialog(onDismissRequest = onDismiss) {
         Card(
             Modifier.fillMaxWidth().fillMaxHeight(0.9f),
-            shape = RoundedCornerShape(40.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            shape = RoundedCornerShape(28.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(Modifier.padding(24.dp)) {
-                Text(i18n(R.string.kies_een_contact), fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.kies_een_contact), fontSize = 24.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 
                 Spacer(Modifier.height(20.dp))
                 
@@ -440,17 +443,17 @@ fun ContactPickerDialog(onDismiss: () -> Unit, onContactSelected: (String, Strin
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(i18n(R.string.zoek_op_naam_of_nummer), fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Color(0xFF94A3B8)) },
+                    placeholder = { Text(i18n(R.string.zoek_op_naam_of_nummer), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     shape = RoundedCornerShape(20.dp),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color.White.copy(alpha = 0.3f),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.1f),
-                        focusedContainerColor = Color.Black.copy(alpha = 0.2f),
-                        unfocusedContainerColor = Color.Black.copy(alpha = 0.2f)
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                     )
                 )
 
@@ -489,11 +492,11 @@ fun ContactPickerDialog(onDismiss: () -> Unit, onContactSelected: (String, Strin
                                 }
                                 Spacer(Modifier.width(16.dp))
                                 Column {
-                                    Text(contact.first, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White)
-                                    Text(contact.second, fontSize = 16.sp, color = Color(0xFFCBD5E1), fontWeight = FontWeight.Bold)
+                                    Text(contact.first, fontSize = 20.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+                                    Text(contact.second, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
                                 }
                             }
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.05f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
                 }
@@ -510,10 +513,10 @@ fun ContactPickerDialog(onDismiss: () -> Unit, onContactSelected: (String, Strin
                 OutlinedButton(
                     onClick = onDismiss, 
                     interactionSource = backInteractionSource,
-                    modifier = Modifier.fillMaxWidth().height(80.dp).scale(backScale),
-                    shape = RoundedCornerShape(40.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    modifier = Modifier.fillMaxWidth().height(76.dp).scale(backScale),
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                 ) {
                     Text(i18n(R.string.annuleren), fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }

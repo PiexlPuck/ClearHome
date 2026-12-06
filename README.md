@@ -1,4 +1,4 @@
-# ClearHome (v1.0.0)
+# ClearHome (v2.0.0)
 
 [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/PiexlPuck/senioren-launcher)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
@@ -16,7 +16,8 @@
 ### Clear & Adaptive Home Screen
 - **First-Launch Language Selection:** Choose between **English** (default) and **Dutch** right at the start of setup, or switch anytime in Settings.
 - **Flexible Layouts:** Choose between 1x1 (Massive), 2x3 (Large), or 3x4 (Compact) grids with adaptive tile sizing and page indicators.
-- **Accessible Text & Contrast:** Scales cleanly across screen sizes and large font settings, with Classic, High Contrast, and Light themes.
+- **Accessible Text & Contrast:** Scales cleanly across screen sizes and large font settings, with **Warm Light** (default), **Classic Dark**, and **High Contrast** themes.
+- **One-Tap Speed Dial:** Dedicated Speed Dial home tab with customizable photo/icon contact tiles for instant calling.
 - **PIN-Protected Settings:** Settings can be locked with a salted SHA-256 hashed caregiver PIN to prevent accidental changes.
 
 ### Emergency & Active Safety
@@ -28,7 +29,7 @@
 ### Health, Weather & Everyday Essentials
 - **Visual Medication Reminders:** Reminders with medication photos, refill tracking, and missed-dose caregiver alerts.
 - **Local Weather & Safety Advice:** Traffic-light outdoor safety advice with privacy-preserving rounded coordinates.
-- **Built-in Essentials:** Large-button Phone, Messages, Contacts, Camera, Magnifier, Flashlight, Alarms, Calendar, Notes, Steps, and Internet Radio.
+- **Built-in Essentials:** Large-button Phone (with `000` Australian emergency quick dial for English users), Messages, Contacts, Camera, Magnifier, Flashlight, Alarms, Calendar, Notes, and Steps.
 - **Offline Caregiver SMS Commands:** Trusted SOS contacts can request location, trigger a loud finder alarm, or send full-screen read-aloud messages via SMS.
 
 ---

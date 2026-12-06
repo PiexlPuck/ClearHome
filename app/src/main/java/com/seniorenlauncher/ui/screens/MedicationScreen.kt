@@ -56,20 +56,20 @@ fun MedicationScreen(onBack: () -> Unit) {
     var editingMed by remember { mutableStateOf<Medication?>(null) }
     var showHistory by remember { mutableStateOf(false) }
     
-    Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 20.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 20.dp)) {
         ScreenHeader(
             title = if (showHistory) i18n(R.string.logboek) else i18n(R.string.medicijnen_2), 
             onBack = { if (showHistory) showHistory = false else onBack() }
         )
         
-        // Android 17 Glass Tab Switcher
+        // Calm Tab Switcher
         Surface(
-            color = Color(0xFF1E293B).copy(alpha = 0.5f),
-            shape = RoundedCornerShape(40.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp)
-                .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(40.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
         ) {
             Row(
                 modifier = Modifier.padding(6.dp),
@@ -270,8 +270,8 @@ fun MedicationActionCard(med: Medication, onTaken: () -> Unit) {
                 Spacer(Modifier.width(16.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(med.name, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
-                Text(med.dose, fontSize = 18.sp, color = Color.White.copy(alpha = 0.7f))
+                Text(med.name, fontSize = 22.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground)
+                Text(med.dose, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             
             // Taken "Orb"
@@ -296,9 +296,9 @@ fun MedicationInfoCard(med: Medication, onDelete: () -> Unit, onEdit: () -> Unit
     
     Surface(
         onClick = onEdit,
-        shape = RoundedCornerShape(40.dp),
-        color = Color(0xFF1E293B).copy(alpha = 0.5f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(20.dp)) {
@@ -325,7 +325,7 @@ fun MedicationInfoCard(med: Medication, onDelete: () -> Unit, onEdit: () -> Unit
                     Text(i18n(R.string.txt_2, med.dose, med.times), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = null, tint = Color.White.copy(alpha = 0.3f))
+                    Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             
@@ -374,9 +374,9 @@ fun MedicationHistoryView(logs: List<MedicationLog>, meds: List<Medication>) {
                 
                 Surface(
                     Modifier.fillMaxWidth(),
-                    color = Color(0xFF1E293B).copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(40.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(24.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -429,12 +429,12 @@ fun MedicationEditDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             Modifier.fillMaxWidth().fillMaxHeight(0.9f),
-            shape = RoundedCornerShape(40.dp),
-            color = Color(0xFF1E293B), // Slate 800
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Column(Modifier.padding(24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(if (medication == null) i18n(R.string.nieuw_medicijn) else i18n(R.string.aanpassen), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(if (medication == null) i18n(R.string.nieuw_medicijn) else i18n(R.string.aanpassen), fontSize = 28.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 
                 OutlinedTextField(
                     value = name, 
@@ -445,8 +445,8 @@ fun MedicationEditDialog(
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
                         unfocusedContainerColor = Color.Transparent,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 OutlinedTextField(
@@ -458,8 +458,8 @@ fun MedicationEditDialog(
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
                         unfocusedContainerColor = Color.Transparent,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 OutlinedTextField(
@@ -471,12 +471,12 @@ fun MedicationEditDialog(
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
                         unfocusedContainerColor = Color.Transparent,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 
-                Text(i18n(R.string.herhaal_op), fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.herhaal_op), fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     for (i in 1..7) {
                         val isSelected = selectedDays.contains(i)
@@ -484,29 +484,29 @@ fun MedicationEditDialog(
                             onClick = { if (isSelected) selectedDays.remove(i) else selectedDays.add(i) },
                             modifier = Modifier.size(42.dp),
                             shape = CircleShape,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.1f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(dayNames[i-1].take(1), color = Color.White, fontWeight = FontWeight.Black)
+                                Text(dayNames[i-1].take(1), color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Black)
                             }
                         }
                     }
                 }
 
-                Text(i18n(R.string.foto), fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.foto), fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (photoUri != null) {
                         AsyncImage(model = photoUri, contentDescription = null, modifier = Modifier.size(80.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop)
                     } else {
-                        Box(Modifier.size(80.dp).background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.PhotoCamera, null, tint = Color.White.copy(alpha = 0.3f), modifier = Modifier.size(32.dp))
+                        Box(Modifier.size(80.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.PhotoCamera, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
                         }
                     }
                     Button(
                         onClick = { galleryLauncher.launch("image/*") }, 
                         modifier = Modifier.weight(1f).height(70.dp),
-                        shape = RoundedCornerShape(40.dp),
+                        shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                     ) {
                         Icon(Icons.Default.PhotoLibrary, null)
@@ -515,15 +515,15 @@ fun MedicationEditDialog(
                     }
                 }
 
-                Text(i18n(R.string.tijden), fontWeight = FontWeight.Black, color = Color.White)
+                Text(i18n(R.string.tijden), fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 selectedTimes.forEach { time ->
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color.White.copy(alpha = 0.05f),
-                        shape = RoundedCornerShape(24.dp)
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(20.dp)
                     ) {
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(time, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
+                            Text(time, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                             IconButton(onClick = { selectedTimes.remove(time) }) { Icon(Icons.Default.Close, null, tint = Color(0xFFEF4444)) }
                         }
                     }
@@ -540,19 +540,19 @@ fun MedicationEditDialog(
                         }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
                     }, 
                     modifier = Modifier.fillMaxWidth().height(70.dp),
-                    shape = RoundedCornerShape(40.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.1f))
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface)
                 ) {
-                    Icon(Icons.Default.Add, null, tint = Color.White)
+                    Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.width(8.dp))
-                    Text(i18n(R.string.tijd_toevoegen), fontWeight = FontWeight.Black, color = Color.White)
+                    Text(i18n(R.string.tijd_toevoegen), fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                 }
 
                 Spacer(Modifier.height(16.dp))
                 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TextButton(onClick = onDismiss, modifier = Modifier.weight(1f).height(70.dp)) { 
-                        Text(i18n(R.string.annuleren), color = Color.White.copy(alpha = 0.6f), fontWeight = FontWeight.Black) 
+                        Text(i18n(R.string.annuleren), color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Black) 
                     }
                     Button(
                         modifier = Modifier.weight(1f).height(70.dp),

@@ -139,7 +139,7 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF0F172A)
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             Modifier
@@ -171,12 +171,12 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
 
             // Android 17 Glass Tab Switcher
             Surface(
-                color = Color(0xFF1E293B).copy(alpha = 0.5f),
-                shape = RoundedCornerShape(40.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 12.dp)
-                    .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(40.dp))
+                    .padding(vertical = 10.dp)
+                    .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
             ) {
                 Row(
                     modifier = Modifier.padding(8.dp),
@@ -342,9 +342,9 @@ fun DialerContent(
                 .fillMaxWidth()
                 .padding(vertical = 12.dp)
                 .height(90.dp),
-            shape = RoundedCornerShape(40.dp),
-            color = Color(0xFF1E293B).copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp)) {
                 Text(
@@ -450,7 +450,10 @@ fun DialerContent(
                 }
             }
 
-            // 112 Orb
+            val emergencyNumber = remember {
+                if (com.seniorenlauncher.util.LocaleHelper.saved(context) == "en") "000" else "112"
+            }
+            // Emergency Dial Orb (000 in AU/EN, 112 otherwise)
             val interactionSource112 = remember { MutableInteractionSource() }
             val isPressed112 by interactionSource112.collectIsPressedAsState()
             val scale112 by animateFloatAsState(
@@ -463,12 +466,12 @@ fun DialerContent(
                 interactionSource = interactionSource112,
                 modifier = Modifier.size(80.dp).scale(scale112),
                 shape = CircleShape,
-                color = Color(0xFFEF4444), // Red
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+                color = Color(0xFFDC2626),
+                border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.3f)),
                 shadowElevation = 8.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text("112", fontWeight = FontWeight.Black, fontSize = 24.sp, color = Color.White)
+                    Text(emergencyNumber, fontWeight = FontWeight.Black, fontSize = 24.sp, color = Color.White)
                 }
             }
         }
@@ -477,18 +480,21 @@ fun DialerContent(
     }
 
     if (showEmergencyConfirm) {
+        val emergencyNumber = remember {
+            if (com.seniorenlauncher.util.LocaleHelper.saved(context) == "en") "000" else "112"
+        }
         AlertDialog(
             onDismissRequest = { showEmergencyConfirm = false },
-            containerColor = Color(0xFF1E293B),
-            title = { Text(i18n(R.string.noodnummer_bellen), color = Color.White, fontWeight = FontWeight.Black) },
-            text = { Text(i18n(R.string.weet_u_zeker_dat_u_2), fontSize = 20.sp, color = Color.White.copy(alpha = 0.8f)) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text(i18n(R.string.noodnummer_bellen), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Black) },
+            text = { Text(i18n(R.string.weet_u_zeker_dat_u_2), fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 Button(
                     onClick = {
                         showEmergencyConfirm = false
-                        makeDirectCall(context, "112")
+                        makeDirectCall(context, emergencyNumber)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.height(64.dp).fillMaxWidth(0.6f),
                     shape = RoundedCornerShape(20.dp)
                 ) {
@@ -497,7 +503,7 @@ fun DialerContent(
             },
             dismissButton = {
                 TextButton(onClick = { showEmergencyConfirm = false }) {
-                    Text(i18n(R.string.annuleren), fontSize = 18.sp, color = Color.White)
+                    Text(i18n(R.string.annuleren), fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         )
@@ -524,9 +530,9 @@ fun DialerButton(text: String, onClick: () -> Unit) {
         modifier = Modifier
             .size(85.dp)
             .scale(scale),
-        shape = RoundedCornerShape(40.dp),
-        color = Color(0xFF1E293B).copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 2.dp
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -583,9 +589,9 @@ fun CallLogItem(entry: CallLogEntry, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
-        shape = RoundedCornerShape(40.dp),
-        color = Color(0xFF1E293B).copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().scale(scale)
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -635,16 +641,16 @@ fun AllContactsList(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            placeholder = { Text(i18n(R.string.zoek_op_naam_of_nummer), fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.5f)) },
+            placeholder = { Text(i18n(R.string.zoek_op_naam_of_nummer), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary) },
-            shape = RoundedCornerShape(40.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFF1E293B).copy(alpha = 0.5f),
-                unfocusedContainerColor = Color(0xFF1E293B).copy(alpha = 0.3f),
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
             ),
             singleLine = true
         )
@@ -692,9 +698,9 @@ fun ContactListItem(contact: DeviceContact, isFavorite: Boolean, onToggleFavorit
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
-        shape = RoundedCornerShape(40.dp),
-        color = if (contact.isMe) Color(0xFF6366F1).copy(alpha = 0.2f) else Color(0xFF1E293B).copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
+        shape = RoundedCornerShape(24.dp),
+        color = if (contact.isMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().scale(scale)
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -840,15 +846,15 @@ fun vibrate(context: Context) {
 @Composable
 fun DefaultDialerBanner(onRequest: () -> Unit) {
     Surface(
-        color = Color(0xFFEF4444).copy(alpha = 0.2f),
-        shape = RoundedCornerShape(40.dp),
-        border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f)),
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Warning, null, tint = Color(0xFFEF4444))
+            Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error)
             Spacer(Modifier.width(16.dp))
-            Text(i18n(R.string.stel_in_als_standaard_beller), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Text(i18n(R.string.stel_in_als_standaard_beller), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onErrorContainer)
             Button(onClick = onRequest, shape = RoundedCornerShape(20.dp)) { Text(i18n(R.string.fix), fontWeight = FontWeight.Black) }
         }
     }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.clearhome.launcher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "1.1.1"
+        versionCode = 20
+        versionName = "2.0.0"
     }
 
     signingConfigs {
@@ -86,11 +86,6 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
-
-    // Media3 for Radio Playback
-    implementation(libs.androidx.media3.exoplayer)
-    implementation(libs.androidx.media3.session)
-    implementation(libs.androidx.media3.ui)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

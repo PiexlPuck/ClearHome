@@ -71,7 +71,7 @@ fun PhotosScreen(onBack: () -> Unit) {
         isLoading = false
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 8.dp)) {
         val title = when {
             initialPageIndex != null -> i18n(R.string.foto_bekijken)
             selectedFolder != null -> selectedFolder!!
@@ -160,10 +160,10 @@ fun FolderCard(folder: FolderItem, onClick: () -> Unit) {
             .fillMaxWidth()
             .aspectRatio(0.9f)
             .clickable { onClick() }
-            .shadow(8.dp, RoundedCornerShape(40.dp)),
-        shape = RoundedCornerShape(40.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B).copy(alpha = 0.5f)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            .shadow(4.dp, RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column {
             Box(Modifier.weight(1f)) {
@@ -194,7 +194,7 @@ fun FolderCard(folder: FolderItem, onClick: () -> Unit) {
                 modifier = Modifier.padding(12.dp),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Black,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

@@ -69,6 +69,7 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
         settings = uiState.settings,
         allVisibleApps = uiState.allVisibleApps,
         speedDialContacts = uiState.speedDialContacts,
+        weatherData = uiState.weatherData,
         activeNotificationsCount = activeNotifications.size,
         badgeCounts = badgeCounts,
         pendingMedsCount = uiState.pendingMedsCount,
@@ -256,6 +257,7 @@ fun HomeScreenContent(
     settings: AppSettings,
     allVisibleApps: List<HomeApp>,
     speedDialContacts: List<QuickContact>,
+    weatherData: WeatherData? = null,
     activeNotificationsCount: Int,
     badgeCounts: Map<String, Int>,
     pendingMedsCount: Int,
@@ -317,10 +319,12 @@ fun HomeScreenContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Top Bar: Clock, Battery & Notifications
+            // Top Bar: Compact Glanceable Hero Card
             HomeTopBar(
                 notificationCount = activeNotificationsCount,
-                onNotificationsClick = { onNavigate("notifications") }
+                weatherData = weatherData,
+                onNotificationsClick = { onNavigate("notifications") },
+                onWeatherClick = { onNavigate("weather") }
             )
 
             // Big Apps / Speed Dial Switcher Tabs
@@ -413,9 +417,9 @@ fun HomeScreenContent(
                             if (addBtnIdx in start until limit) {
                                 item {
                                     BigButton(
-                                        emoji = "➕",
+                                        vectorIcon = Icons.Default.AddCircleOutline,
                                         label = i18n(R.string.toevoegen),
-                                        color = Color(0xFF718096),
+                                        color = Color(0xFF475569),
                                         small = settings.layout == LayoutType.GRID_3x4,
                                         heightOverride = tileH,
                                         onClick = onAddApp
@@ -433,7 +437,7 @@ fun HomeScreenContent(
                                     text = i18n(R.string.snelkies_leeg_hint),
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFCBD5E1),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -467,9 +471,9 @@ fun HomeScreenContent(
                                 if (addContactIdx in start until limit) {
                                     item {
                                         BigButton(
-                                            emoji = "➕",
+                                            vectorIcon = Icons.Default.PersonAdd,
                                             label = i18n(R.string.snelkies_contact_toevoegen),
-                                            color = Color(0xFF10B981),
+                                            color = Color(0xFF059669),
                                             small = settings.layout == LayoutType.GRID_3x4,
                                             heightOverride = tileH,
                                             onClick = onAddContact
@@ -493,9 +497,9 @@ fun HomeScreenContent(
                     repeat(totalPageCount) { idx ->
                         val active = pagerState.currentPage == idx
                         val dotColor = when {
-                            active && idx >= appPageCount -> Color(0xFF10B981)
-                            active -> Color(0xFF6366F1)
-                            else -> Color.White.copy(alpha = 0.3f)
+                            active && idx >= appPageCount -> MaterialTheme.colorScheme.secondary
+                            active -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
                         }
                         Box(
                             modifier = Modifier

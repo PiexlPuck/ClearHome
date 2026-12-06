@@ -108,6 +108,8 @@ fun SettingsScreenContent(
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var updateResult by remember { mutableStateOf<String?>(null) }
 
+    var expandedSection by remember { mutableIntStateOf(0) }
+
     LaunchedEffect(lockoutSeconds) {
         if (lockoutSeconds > 0) {
             delay(1000L)
@@ -165,66 +167,84 @@ fun SettingsScreenContent(
         return
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
         ScreenHeader(title = i18n(R.string.beheer_instellingen), onBack = onBack)
         
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()), 
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // --- GROEP 1: SCHERM & STIJL ---
-            SettingsGroup(title = i18n(R.string.scherm_stijl), icon = Icons.Default.Palette) {
-                Text(i18n(R.string.kleurthema), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+            // --- 1. APPEARANCE & TEXT ---
+            ExpandableSettingsSection(
+                title = i18n(R.string.inst_sectie_uiterlijk),
+                subtitle = i18n(R.string.inst_sectie_uiterlijk_sub),
+                icon = Icons.Default.Palette,
+                expanded = expandedSection == 0,
+                onToggle = { expandedSection = if (expandedSection == 0) -1 else 0 }
+            ) {
+                Text(i18n(R.string.kleurthema), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppTheme.entries.forEach { t ->
+                    listOf(AppTheme.LIGHT, AppTheme.CLASSIC, AppTheme.HIGH_CONTRAST).forEach { t ->
                         val selected = settings.theme == t
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .background(
-                                    if (selected) Color(0xFF6366F1).copy(alpha = 0.2f) else Color(0xFF1E293B),
-                                    RoundedCornerShape(20.dp)
+                                    if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                    RoundedCornerShape(18.dp)
                                 )
                                 .border(
-                                    1.dp, 
-                                    if (selected) Color(0xFF6366F1) else Color.White.copy(alpha = 0.1f),
-                                    RoundedCornerShape(20.dp)
+                                    width = if (selected) 2.dp else 1.dp,
+                                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                    shape = RoundedCornerShape(18.dp)
                                 )
-                                .clickable { 
+                                .clickable {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onUpdateTheme(t) 
+                                    onUpdateTheme(t)
                                 }
                                 .padding(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Box(Modifier.size(24.dp).background(if (t == AppTheme.LIGHT) Color.Black else Color.White, CircleShape))
+                            Box(
+                                Modifier
+                                    .size(24.dp)
+                                    .background(if (t == AppTheme.LIGHT) Color.White else Color(0xFF0F172A), CircleShape)
+                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                            )
+                            Spacer(Modifier.height(6.dp))
                             Text(
-                                text = when(t){ 
+                                text = when (t) {
+                                    AppTheme.LIGHT -> i18n(R.string.warm_licht_thema)
                                     AppTheme.CLASSIC -> i18n(R.string.klassiek)
                                     AppTheme.HIGH_CONTRAST -> i18n(R.string.contrast)
-                                    AppTheme.LIGHT -> i18n(R.string.licht) 
                                 },
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
                 }
-                
+
                 Spacer(Modifier.height(16.dp))
 
-                Text(i18n(R.string.knoppen_indeling), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+                Text(i18n(R.string.knoppen_indeling), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(LayoutType.GRID_2x3 to i18n(R.string.groot), LayoutType.GRID_3x4 to i18n(R.string.compact), LayoutType.GRID_1x1 to i18n(R.string.enorm)).forEach { (type, label) ->
                         val selected = settings.layout == type
                         Button(
-                            onClick = { 
+                            onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onUpdateLayout(type) 
+                                onUpdateLayout(type)
                             },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()
                         ) {
                             Text(label, fontSize = 14.sp)
@@ -234,23 +254,32 @@ fun SettingsScreenContent(
 
                 Spacer(Modifier.height(16.dp))
 
-                Text(i18n(R.string.tekstgrootte), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(i18n(R.string.tekstgrootte), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("A", fontSize = 16.sp)
+                    Text("A", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
                     Slider(
-                        value = settings.fontSize.toFloat(), 
-                        onValueChange = { onUpdateFontSize(it.toInt()) }, 
-                        valueRange = 16f..36f, 
+                        value = settings.fontSize.toFloat(),
+                        onValueChange = { onUpdateFontSize(it.toInt()) },
+                        valueRange = 16f..36f,
                         modifier = Modifier.weight(1f)
                     )
-                    Text("A", fontSize = 32.sp, fontWeight = FontWeight.Bold)
-                }
-                
-                SettToggle(i18n(R.string.automatische_nachtmodus), settings.nightModeAuto) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggleNightMode() 
+                    Text("A", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
 
+                SettToggle(i18n(R.string.automatische_nachtmodus), settings.nightModeAuto) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleNightMode()
+                }
+            }
+
+            // --- 2. HOME & SPEED DIAL ---
+            ExpandableSettingsSection(
+                title = i18n(R.string.inst_sectie_startscherm),
+                subtitle = i18n(R.string.inst_sectie_startscherm_sub),
+                icon = Icons.Default.Home,
+                expanded = expandedSection == 1,
+                onToggle = { expandedSection = if (expandedSection == 1) -1 else 1 }
+            ) {
                 SettToggle(i18n(R.string.toon_sos_balk), settings.showSosBar) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleShowSosBar()
@@ -260,17 +289,97 @@ fun SettingsScreenContent(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleConfirmSpeedDialCall()
                 }
+
+                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+                Text(i18n(R.string.zichtbare_apps), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
+                ALL_APPS.filter { it.id != "settings" && it.id != "all_apps" }.forEach { app ->
+                    SettToggle("${app.emoji} ${app.name}", app.id in settings.visibleApps) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onToggleAppVisibility(app.id)
+                    }
+                }
             }
 
-            // --- GROEP 2: APPS & TAAL ---
-            SettingsGroup(title = i18n(R.string.apps_taal), icon = Icons.Default.Language) {
-                Text(i18n(R.string.taal), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-                val languages = listOf("nl" to "Nederlands", "en" to "English", "fr" to "Français", "de" to "Deutsch")
+            // --- 3. SAFETY & CAREGIVER ---
+            ExpandableSettingsSection(
+                title = i18n(R.string.inst_sectie_veiligheid),
+                subtitle = i18n(R.string.inst_sectie_veiligheid_sub),
+                icon = Icons.Default.Security,
+                expanded = expandedSection == 2,
+                onToggle = { expandedSection = if (expandedSection == 2) -1 else 2 }
+            ) {
+                SettRow(i18n(R.string.medische_noodinfo_bewerken)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onNavigate("emergency")
+                }
+                HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                SettRow(i18n(R.string.sos_contacten_instellen)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onNavigate("sos_settings")
+                }
+                HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                SettToggle(i18n(R.string.anti_scam_filter), settings.scamProtectionEnabled) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleScamProtection()
+                }
+                SettToggle(i18n(R.string.valdetectie), settings.fallDetectionEnabled) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleFallDetection()
+                }
+                SettToggle(i18n(R.string.batterij_sms_15), settings.batteryAlertEnabled) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleBatteryAlert()
+                }
+                SettToggle(i18n(R.string.oplaadherinnering_22_00), settings.chargingReminderEnabled) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleChargingReminder()
+                }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                SettRow(i18n(R.string.hulp_op_afstand_web)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onNavigate("remote_support")
+                }
+                HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                SettRow("🔑 " + i18n(R.string.beheerders_pin)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    showChangePinDialog = true
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                Button(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        if (settings.settingsLocked) onUnlockSettings() else onLockSettings()
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (settings.settingsLocked) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error
+                    ),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Icon(if (settings.settingsLocked) Icons.Default.LockOpen else Icons.Default.Lock, null)
+                    Spacer(Modifier.width(12.dp))
+                    Text(i18n(R.string.menu_vergrendelen), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                }
+            }
+
+            // --- 4. LANGUAGE & APP INFO ---
+            ExpandableSettingsSection(
+                title = i18n(R.string.inst_sectie_taal_app),
+                subtitle = i18n(R.string.inst_sectie_taal_app_sub),
+                icon = Icons.Default.Language,
+                expanded = expandedSection == 3,
+                onToggle = { expandedSection = if (expandedSection == 3) -1 else 3 }
+            ) {
+                Text(i18n(R.string.taal), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
+                val languages = listOf("en" to "English", "nl" to "Nederlands", "fr" to "Français", "de" to "Deutsch")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     languages.forEach { (code, name) ->
                         val selected = settings.language == code
                         Button(
-                            onClick = { 
+                            onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 com.seniorenlauncher.util.LocaleHelper.save(context, code)
                                 com.seniorenlauncher.util.Str.refresh(context)
@@ -278,7 +387,7 @@ fun SettingsScreenContent(
                                 (context as? android.app.Activity)?.recreate()
                             },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
                             contentPadding = PaddingValues(4.dp)
                         ) {
@@ -287,53 +396,11 @@ fun SettingsScreenContent(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                HorizontalDivider(Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
-                Text(i18n(R.string.zichtbare_apps), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-                ALL_APPS.filter { it.id != "settings" && it.id != "all_apps" }.forEach { app ->
-                    SettToggle("${app.emoji} ${app.name}", app.id in settings.visibleApps) { 
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onToggleAppVisibility(app.id) 
-                    }
-                }
-            }
-
-            // --- GROEP 3: VEILIGHEID & NOODHULP ---
-            SettingsGroup(title = i18n(R.string.veiligheid_noodhulp), icon = Icons.Default.Security) {
-                SettRow(i18n(R.string.medische_noodinfo_bewerken)) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onNavigate("emergency") 
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-                SettRow(i18n(R.string.sos_contacten_instellen)) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onNavigate("sos_settings") 
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-                SettToggle(i18n(R.string.anti_scam_filter), settings.scamProtectionEnabled) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggleScamProtection() 
-                }
-                SettToggle(i18n(R.string.valdetectie), settings.fallDetectionEnabled) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggleFallDetection() 
-                }
-                SettToggle(i18n(R.string.batterij_sms_15), settings.batteryAlertEnabled) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggleBatteryAlert() 
-                }
-                SettToggle(i18n(R.string.oplaadherinnering_22_00), settings.chargingReminderEnabled) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggleChargingReminder() 
-                }
-            }
-
-            // --- GROEP 4: SYSTEEM & BEHEER ---
-            SettingsGroup(title = i18n(R.string.systeem_beheer), icon = Icons.Default.Build) {
-                // UPDATE SECTIE
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Text(i18n(R.string.versie, com.seniorenlauncher.BuildConfig.VERSION_NAME), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(12.dp))
+                    Text(i18n(R.string.versie, com.seniorenlauncher.BuildConfig.VERSION_NAME), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(10.dp))
                     Button(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -351,103 +418,50 @@ fun SettingsScreenContent(
                             }
                         },
                         enabled = !isCheckingUpdate,
-                        modifier = Modifier.fillMaxWidth().height(80.dp),
-                        shape = RoundedCornerShape(40.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                        shape = RoundedCornerShape(24.dp)
                     ) {
-                        if (isCheckingUpdate) CircularProgressIndicator(Modifier.size(24.dp), color = Color.White)
+                        if (isCheckingUpdate) CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
                         else Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.SystemUpdate, null)
                             Spacer(Modifier.width(12.dp))
-                            Text(i18n(R.string.controleer_op_updates), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                            Text(i18n(R.string.controleer_op_updates), fontWeight = FontWeight.Black, fontSize = 17.sp)
                         }
                     }
                     updateResult?.let { Text(it, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
                 }
 
-                HorizontalDivider(Modifier.padding(vertical = 16.dp), thickness = 0.5.dp)
+                HorizontalDivider(Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
-                SettRow(i18n(R.string.hulp_op_afstand_web)) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onNavigate("remote_support") 
-                }
-                
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-
-                SettRow("🔑 " + i18n(R.string.beheerders_pin)) {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    showChangePinDialog = true
-                }
-
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-
-                SettRow(i18n(R.string.geavanceerde_instellingen)) {
-                    // Placeholder voor toekomstige systeem-integraties
-                }
-                
-                Spacer(Modifier.height(16.dp))
-                
-                Button(
-                    onClick = { 
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        if (settings.settingsLocked) {
-                            onUnlockSettings()
-                        } else {
-                            onLockSettings()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().height(80.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (settings.settingsLocked) Color(0xFF10B981) else Color(0xFFEF4444)
-                    ),
-                    shape = RoundedCornerShape(40.dp)
-                ) {
-                    Icon(if (settings.settingsLocked) Icons.Default.LockOpen else Icons.Default.Lock, null)
-                    Spacer(Modifier.width(12.dp))
-                    Text(i18n(R.string.menu_vergrendelen), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                }
-            }
-
-            // --- GROEP 5: OVER & PRIVACY ---
-            SettingsGroup(title = i18n(R.string.over_privacy), icon = Icons.Default.Info) {
                 Text(
                     i18n(R.string.senioren_launcher_is_een_open),
-                    fontSize = 16.sp,
+                    fontSize = 15.sp,
                     lineHeight = 22.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
                 SettRow(i18n(R.string.privacy_avg_details)) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("privacy")
                 }
-            }
-
-            // --- GROEP 6: WAARDERING & TOEKOMST ---
-            SettingsGroup(title = i18n(R.string.waardering), icon = Icons.Default.Favorite) {
-                Text(
-                    i18n(R.string.dit_is_een_open_source),
-                    fontSize = 16.sp,
-                    lineHeight = 22.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/PiexlPuck/senioren-launcher"))
                         context.startActivity(intent)
                     },
-                    modifier = Modifier.fillMaxWidth().height(80.dp),
-                    shape = RoundedCornerShape(40.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+                    shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.filledTonalButtonColors()
                 ) {
-                    Icon(Icons.Default.VolunteerActivism, null)
-                    Spacer(Modifier.width(12.dp))
+                    Icon(Icons.Default.OpenInNew, null)
+                    Spacer(Modifier.width(10.dp))
                     Text(i18n(R.string.steun_het_project), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }
 
-            Spacer(Modifier.height(60.dp))
+            Spacer(Modifier.height(40.dp))
         }
     }
 
@@ -496,12 +510,65 @@ fun SettingsScreenContent(
 }
 
 @Composable
+fun ExpandableSettingsSection(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onToggle() }
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, fontSize = 19.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+                    Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Icon(
+                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+            if (expanded) {
+                Spacer(Modifier.height(14.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(Modifier.height(14.dp))
+                content()
+            }
+        }
+    }
+}
+
+@Composable
 fun SettingsGroup(title: String, icon: ImageVector, content: @Composable ColumnScope.() -> Unit) {
     Card(
         Modifier.fillMaxWidth(), 
-        shape = RoundedCornerShape(40.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B).copy(alpha = 0.5f)),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -534,38 +601,38 @@ fun SettRow(label: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
-        Icon(Icons.Default.ChevronRight, null, tint = Color.White.copy(alpha = 0.3f), modifier = Modifier.size(28.dp))
+        Text(label, fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+        Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
     }
 }
 
 @Composable
 fun LockedSettingsScreen(onBack: () -> Unit, onUnlockClick: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(32.dp),
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Icon(Icons.Default.Lock, null, modifier = Modifier.size(120.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(32.dp))
-        Text(i18n(R.string.instellingen_vergrendeld), fontSize = 32.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, color = Color.White)
+        Text(i18n(R.string.instellingen_vergrendeld), fontSize = 32.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(16.dp))
         Text(
             i18n(R.string.dit_menu_is_beveiligd_om), 
             fontSize = 20.sp, 
             textAlign = TextAlign.Center,
-            color = Color.White.copy(alpha = 0.7f)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(48.dp))
         Button(
             onClick = onUnlockClick,
-            shape = RoundedCornerShape(40.dp),
-            modifier = Modifier.fillMaxWidth().height(90.dp)
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth().height(84.dp)
         ) {
-            Text(i18n(R.string.pincode_invoeren), fontSize = 24.sp, fontWeight = FontWeight.Black)
+            Text(i18n(R.string.pincode_invoeren), fontSize = 22.sp, fontWeight = FontWeight.Black)
         }
         TextButton(onClick = onBack, modifier = Modifier.padding(top = 24.dp)) {
-            Text(i18n(R.string.terug_naar_start), fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.7f))
+            Text(i18n(R.string.terug_naar_start), fontSize = 20.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -579,18 +646,18 @@ fun PinEntryScreen(
     lockoutSeconds: Int = 0
 ) {
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(32.dp),
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(i18n(R.string.beheerders_pin), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+        Text(i18n(R.string.beheerders_pin), fontSize = 28.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(32.dp))
         if (lockoutSeconds > 0) {
             Text(
                 "${lockoutSeconds}s",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Black,
-                color = Color(0xFFEF4444)
+                color = MaterialTheme.colorScheme.error
             )
         } else {
             val dotCount = maxOf(4, pin.length)
@@ -601,9 +668,9 @@ fun PinEntryScreen(
                             .size(24.dp)
                             .background(
                                 when {
-                                    hasError -> Color(0xFFEF4444)
+                                    hasError -> MaterialTheme.colorScheme.error
                                     pin.length > i -> MaterialTheme.colorScheme.primary
-                                    else -> Color.White.copy(alpha = 0.1f)
+                                    else -> MaterialTheme.colorScheme.outlineVariant
                                 },
                                 CircleShape
                             )
@@ -626,7 +693,8 @@ fun PinEntryScreen(
                             onClick = { onPinChange(key) },
                             enabled = lockoutSeconds == 0,
                             shape = CircleShape,
-                            color = if (key == "OK") MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.1f),
+                            color = if (key == "OK") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                            border = if (key != "OK") BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant) else null,
                             modifier = Modifier.size(80.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -634,7 +702,7 @@ fun PinEntryScreen(
                                     key,
                                     fontSize = if (key == "OK") 24.sp else 32.sp,
                                     fontWeight = FontWeight.Black,
-                                    color = Color.White
+                                    color = if (key == "OK") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -644,7 +712,7 @@ fun PinEntryScreen(
         }
         Spacer(Modifier.height(32.dp))
         TextButton(onClick = onCancel) {
-            Text(i18n(R.string.annuleren), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color(0xFFEF4444))
+            Text(i18n(R.string.annuleren), fontSize = 22.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.error)
         }
     }
 }
