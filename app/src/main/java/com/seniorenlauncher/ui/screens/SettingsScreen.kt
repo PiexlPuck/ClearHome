@@ -103,6 +103,7 @@ fun SettingsScreenContent(
     var pinError by remember { mutableStateOf(false) }
     var lockoutSeconds by remember { mutableStateOf(SecurityUtils.getPinLockoutRemainingSeconds(context)) }
     var showChangePinDialog by remember { mutableStateOf(false) }
+    var lockAfterPinSave by remember { mutableStateOf(false) }
     
     // Update status
     var isCheckingUpdate by remember { mutableStateOf(false) }
@@ -343,15 +344,24 @@ fun SettingsScreenContent(
                 HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 SettRow("🔑 " + i18n(R.string.beheerders_pin)) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    lockAfterPinSave = false
                     showChangePinDialog = true
                 }
 
                 Spacer(Modifier.height(14.dp))
 
+                val hasCustomPin = !settings.pinCode.isNullOrBlank() && settings.pinCode != "1234"
                 Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        if (settings.settingsLocked) onUnlockSettings() else onLockSettings()
+                        if (settings.settingsLocked) {
+                            onUnlockSettings()
+                        } else if (!hasCustomPin) {
+                            lockAfterPinSave = true
+                            showChangePinDialog = true
+                        } else {
+                            onLockSettings()
+                        }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -361,7 +371,11 @@ fun SettingsScreenContent(
                 ) {
                     Icon(if (settings.settingsLocked) Icons.Default.LockOpen else Icons.Default.Lock, null)
                     Spacer(Modifier.width(12.dp))
-                    Text(i18n(R.string.menu_vergrendelen), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text(
+                        if (settings.settingsLocked) i18n(R.string.menu_ontgrendelen) else i18n(R.string.menu_vergrendelen),
+                        fontWeight = FontWeight.Black,
+                        fontSize = 18.sp
+                    )
                 }
             }
 
@@ -469,29 +483,45 @@ fun SettingsScreenContent(
         var newPinInput by remember { mutableStateOf("") }
         var newPinError by remember { mutableStateOf(false) }
         AlertDialog(
-            onDismissRequest = { showChangePinDialog = false },
+            onDismissRequest = {
+                showChangePinDialog = false
+                lockAfterPinSave = false
+            },
             title = { Text(i18n(R.string.beheerders_pin), fontWeight = FontWeight.Black) },
             text = {
-                OutlinedTextField(
-                    value = newPinInput,
-                    onValueChange = { value ->
-                        if (value.length <= 8 && value.all { it.isDigit() }) {
-                            newPinError = false
-                            newPinInput = value
-                        }
-                    },
-                    label = { Text("4–8 cijfers / digits") },
-                    isError = newPinError,
-                    singleLine = true,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (lockAfterPinSave) {
+                        Text(
+                            i18n(R.string.stel_eerst_pin_in),
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    OutlinedTextField(
+                        value = newPinInput,
+                        onValueChange = { value ->
+                            if (value.length <= 8 && value.all { it.isDigit() }) {
+                                newPinError = false
+                                newPinInput = value
+                            }
+                        },
+                        label = { Text("4–8 cijfers / digits") },
+                        isError = newPinError,
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                        )
                     )
-                )
+                }
             },
             confirmButton = {
                 Button(onClick = {
                     if (SecurityUtils.isValidPinFormat(newPinInput)) {
                         onChangePin(newPinInput)
+                        if (lockAfterPinSave) {
+                            onLockSettings()
+                            lockAfterPinSave = false
+                        }
                         showChangePinDialog = false
                     } else {
                         newPinError = true
@@ -501,7 +531,10 @@ fun SettingsScreenContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showChangePinDialog = false }) {
+                TextButton(onClick = {
+                    showChangePinDialog = false
+                    lockAfterPinSave = false
+                }) {
                     Text(i18n(R.string.annuleren))
                 }
             }

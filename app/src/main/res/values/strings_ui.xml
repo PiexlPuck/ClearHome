@@ -601,4 +601,7 @@
     <string name="inst_sectie_veiligheid_sub">Noodcontacten, pincode en beveiliging</string>
     <string name="inst_sectie_taal_app">Taal &amp; Over ClearHome</string>
     <string name="inst_sectie_taal_app_sub">Taal, installatiehulp en privacy</string>
+    <string name="menu_ontgrendelen">MENU ONTGRENDELEN</string>
+    <string name="niet_verbonden_wifi_sub">Geen actief wifi-netwerk verbonden</string>
+    <string name="stel_eerst_pin_in">Stel eerst een pincode (4–8 cijfers) in voordat u vergrendelt</string>
 </resources>

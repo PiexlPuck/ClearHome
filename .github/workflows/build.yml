@@ -52,7 +52,18 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ~/.android/debug.keystore
-        key: android-debug-keystore-v1
+        key: android-debug-keystore-v2
+
+    - name: Ensure Fallback Debug Keystore Exists
+      if: steps.signing_check.outputs.has_signing != 'true'
+      run: |
+        mkdir -p "$HOME/.android"
+        if [ ! -f "$HOME/.android/debug.keystore" ]; then
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
+            -alias androiddebugkey -storepass android -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+        fi
 
     - name: Build Signed Release APK
       if: steps.signing_check.outputs.has_signing == 'true'

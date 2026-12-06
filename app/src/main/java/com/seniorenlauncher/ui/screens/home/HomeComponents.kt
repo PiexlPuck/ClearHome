@@ -51,7 +51,8 @@ fun HomeTopBar(
     notificationCount: Int,
     weatherData: WeatherData? = null,
     onNotificationsClick: () -> Unit,
-    onWeatherClick: () -> Unit = {}
+    onWeatherClick: () -> Unit = {},
+    onWifiClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val locale = remember { Str.locale() }
@@ -90,7 +91,7 @@ fun HomeTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -181,12 +182,35 @@ fun HomeTopBar(
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Icon(
-                                imageVector = if (isWifiConnected) Icons.Default.Wifi else Icons.Default.SignalCellularAlt,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = if (isWifiConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Surface(
+                                onClick = onWifiClick,
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isWifiConnected) Color.Transparent
+                                else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isWifiConnected) Icons.Default.Wifi else Icons.Default.WifiOff,
+                                        contentDescription = if (isWifiConnected) i18n(R.string.wifi) else i18n(R.string.niet_verbonden),
+                                        modifier = Modifier.size(16.dp),
+                                        tint = if (isWifiConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                    )
+                                    if (!isWifiConnected) {
+                                        Text(
+                                            text = i18n(R.string.niet_verbonden),
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Black,
+                                            color = MaterialTheme.colorScheme.error,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
 

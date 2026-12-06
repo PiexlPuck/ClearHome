@@ -169,17 +169,17 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
                 }
             }
 
-            // Android 17 Glass Tab Switcher
+            // Compact Tab Switcher
             Surface(
                 color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(22.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 10.dp)
-                    .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
+                    .padding(vertical = 6.dp)
+                    .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp))
             ) {
                 Row(
-                    modifier = Modifier.padding(8.dp),
+                    modifier = Modifier.padding(6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PhoneTabButton(
@@ -292,7 +292,7 @@ fun PhoneTabButton(icon: ImageVector, label: String, isSelected: Boolean, modifi
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
-        modifier = modifier.height(56.dp).scale(scale),
+        modifier = modifier.height(48.dp).scale(scale),
         color = containerColor,
         shape = RoundedCornerShape(40.dp)
     ) {
@@ -330,153 +330,182 @@ fun DialerContent(
     var showEmergencyConfirm by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Display with "Glass-Cut" look
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp)
-                .height(90.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val tightHeight = maxHeight < 400.dp
+        val displayH = (maxHeight * 0.125f).coerceIn(54.dp, 82.dp)
+        val rowGap = (maxHeight * 0.014f).coerceIn(6.dp, 12.dp)
+        val callSize = (maxHeight * 0.145f).coerceIn(64.dp, 94.dp)
+        val sideActionSize = (callSize * 0.78f).coerceIn(52.dp, 74.dp)
+        val labelH = 26.dp
+        val remainingForKeypad = (maxHeight - displayH - labelH - callSize - 24.dp - rowGap * 3).coerceAtLeast(200.dp)
+        val keyH = (remainingForKeypad / 4f).coerceIn(48.dp, 80.dp)
+        val keyW = ((maxWidth - 28.dp) / 3f).coerceIn(72.dp, 114.dp)
+        val keyFontSize = (keyH.value * 0.44f).coerceIn(22f, 34f).sp
+
+        Column(
+            modifier = if (tightHeight) {
+                Modifier.fillMaxSize().verticalScroll(scrollState).padding(bottom = 8.dp)
+            } else {
+                Modifier.fillMaxSize().padding(bottom = 6.dp)
+            },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = if (tightHeight) Arrangement.Top else Arrangement.SpaceBetween
         ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp)) {
-                Text(
-                    text = formatPhoneNumberDisplay(phoneNumber),
-                    fontSize = if (phoneNumber.length > 10) 32.sp else 42.sp,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1
-                )
-                if (phoneNumber.isNotEmpty()) {
-                    IconButton(
-                        onClick = { onNumberChange(phoneNumber.dropLast(1)) },
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.Backspace, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
+            // Number Display
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+                    .height(displayH),
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Text(
+                        text = formatPhoneNumberDisplay(phoneNumber),
+                        fontSize = if (phoneNumber.length > 10) 24.sp else 34.sp,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 36.dp)
+                    )
+                    if (phoneNumber.isNotEmpty()) {
+                        IconButton(
+                            onClick = { onNumberChange(phoneNumber.dropLast(1)) },
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Backspace, null, modifier = Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             }
-        }
 
-        Text(
-            text = matchedContact?.name ?: if (phoneNumber.isEmpty()) i18n(R.string.toets_een_nummer) else i18n(R.string.onbekend_2),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Black,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
+            Text(
+                text = matchedContact?.name ?: if (phoneNumber.isEmpty()) i18n(R.string.toets_een_nummer) else i18n(R.string.onbekend_2),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(vertical = 2.dp)
+            )
 
-        // Keypad with 3D Depth
-        val keys = listOf(
-            listOf("1", "2", "3"),
-            listOf("4", "5", "6"),
-            listOf("7", "8", "9"),
-            listOf("*", "0", "#")
-        )
+            // Keypad fitted to screen
+            val keys = listOf(
+                listOf("1", "2", "3"),
+                listOf("4", "5", "6"),
+                listOf("7", "8", "9"),
+                listOf("*", "0", "#")
+            )
 
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            keys.forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+            Column(verticalArrangement = Arrangement.spacedBy(rowGap)) {
+                keys.forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        row.forEach { key ->
+                            DialerButton(
+                                text = key,
+                                width = keyW,
+                                height = keyH,
+                                fontSize = keyFontSize,
+                                onClick = { if (phoneNumber.length < 15) onNumberChange(phoneNumber + key) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Actions Row (always visible)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // SMS Button
+                val interactionSourceSms = remember { MutableInteractionSource() }
+                val isPressedSms by interactionSourceSms.collectIsPressedAsState()
+                val scaleSms by animateFloatAsState(
+                    targetValue = if (isPressedSms) 0.88f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                    label = "scale"
+                )
+                Surface(
+                    onClick = onSendMessage,
+                    interactionSource = interactionSourceSms,
+                    modifier = Modifier.size(sideActionSize).scale(scaleSms),
+                    shape = CircleShape,
+                    color = Color(0xFF6366F1),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+                    shadowElevation = 6.dp
                 ) {
-                    row.forEach { key ->
-                        DialerButton(
-                            text = key,
-                            onClick = { if (phoneNumber.length < 15) onNumberChange(phoneNumber + key) }
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.AutoMirrored.Filled.Message, null, modifier = Modifier.size(sideActionSize * 0.44f), tint = Color.White)
+                    }
+                }
+
+                // Call Button (Always Visible)
+                val interactionSourceCall = remember { MutableInteractionSource() }
+                val isPressedCall by interactionSourceCall.collectIsPressedAsState()
+                val scaleCall by animateFloatAsState(
+                    targetValue = if (isPressedCall) 0.88f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                    label = "scale"
+                )
+                Surface(
+                    onClick = onCall,
+                    interactionSource = interactionSourceCall,
+                    modifier = Modifier.size(callSize).scale(scaleCall),
+                    shape = CircleShape,
+                    color = Color(0xFF10B981),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+                    shadowElevation = 10.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Call, null, modifier = Modifier.size(callSize * 0.46f), tint = Color.White)
+                    }
+                }
+
+                val emergencyNumber = remember {
+                    if (com.seniorenlauncher.util.LocaleHelper.saved(context) == "en") "000" else "112"
+                }
+                // Emergency Dial Button (000 in AU/EN, 112 otherwise)
+                val interactionSource112 = remember { MutableInteractionSource() }
+                val isPressed112 by interactionSource112.collectIsPressedAsState()
+                val scale112 by animateFloatAsState(
+                    targetValue = if (isPressed112) 0.88f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                    label = "scale"
+                )
+                Surface(
+                    onClick = { showEmergencyConfirm = true },
+                    interactionSource = interactionSource112,
+                    modifier = Modifier.size(sideActionSize).scale(scale112),
+                    shape = CircleShape,
+                    color = Color(0xFFDC2626),
+                    border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.3f)),
+                    shadowElevation = 6.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = emergencyNumber,
+                            fontWeight = FontWeight.Black,
+                            fontSize = (sideActionSize.value * 0.30f).coerceIn(16f, 22f).sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            color = Color.White
                         )
                     }
                 }
             }
         }
-
-        Spacer(Modifier.height(24.dp))
-
-        // Actions
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // SMS Orb
-            val interactionSourceSms = remember { MutableInteractionSource() }
-            val isPressedSms by interactionSourceSms.collectIsPressedAsState()
-            val scaleSms by animateFloatAsState(
-                targetValue = if (isPressedSms) 0.88f else 1f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                label = "scale"
-            )
-            Surface(
-                onClick = onSendMessage,
-                interactionSource = interactionSourceSms,
-                modifier = Modifier.size(80.dp).scale(scaleSms),
-                shape = CircleShape,
-                color = Color(0xFF6366F1), // Indigo
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
-                shadowElevation = 8.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Filled.Message, null, modifier = Modifier.size(36.dp), tint = Color.White)
-                }
-            }
-
-            // Call Orb (Large)
-            val interactionSourceCall = remember { MutableInteractionSource() }
-            val isPressedCall by interactionSourceCall.collectIsPressedAsState()
-            val scaleCall by animateFloatAsState(
-                targetValue = if (isPressedCall) 0.88f else 1f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                label = "scale"
-            )
-            Surface(
-                onClick = onCall,
-                interactionSource = interactionSourceCall,
-                modifier = Modifier.size(110.dp).scale(scaleCall),
-                shape = CircleShape,
-                color = Color(0xFF10B981), // Emerald
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
-                shadowElevation = 12.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Call, null, modifier = Modifier.size(52.dp), tint = Color.White)
-                }
-            }
-
-            val emergencyNumber = remember {
-                if (com.seniorenlauncher.util.LocaleHelper.saved(context) == "en") "000" else "112"
-            }
-            // Emergency Dial Orb (000 in AU/EN, 112 otherwise)
-            val interactionSource112 = remember { MutableInteractionSource() }
-            val isPressed112 by interactionSource112.collectIsPressedAsState()
-            val scale112 by animateFloatAsState(
-                targetValue = if (isPressed112) 0.88f else 1f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                label = "scale"
-            )
-            Surface(
-                onClick = { showEmergencyConfirm = true },
-                interactionSource = interactionSource112,
-                modifier = Modifier.size(80.dp).scale(scale112),
-                shape = CircleShape,
-                color = Color(0xFFDC2626),
-                border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.3f)),
-                shadowElevation = 8.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(emergencyNumber, fontWeight = FontWeight.Black, fontSize = 24.sp, color = Color.White)
-                }
-            }
-        }
-        
-        Spacer(Modifier.height(32.dp))
     }
 
     if (showEmergencyConfirm) {
@@ -511,7 +540,13 @@ fun DialerContent(
 }
 
 @Composable
-fun DialerButton(text: String, onClick: () -> Unit) {
+fun DialerButton(
+    text: String,
+    width: androidx.compose.ui.unit.Dp = 88.dp,
+    height: androidx.compose.ui.unit.Dp = 76.dp,
+    fontSize: androidx.compose.ui.unit.TextUnit = 32.sp,
+    onClick: () -> Unit
+) {
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -528,9 +563,10 @@ fun DialerButton(text: String, onClick: () -> Unit) {
         },
         interactionSource = interactionSource,
         modifier = Modifier
-            .size(85.dp)
+            .width(width)
+            .height(height)
             .scale(scale),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 2.dp
@@ -538,8 +574,10 @@ fun DialerButton(text: String, onClick: () -> Unit) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = text, 
-                fontSize = 36.sp,
+                fontSize = fontSize,
                 fontWeight = FontWeight.Black,
+                maxLines = 1,
+                softWrap = false,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }

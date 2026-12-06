@@ -110,8 +110,12 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
             }
         },
         onSettingsClick = {
-            pendingPinAction = {
-                settingsVm.grantSessionUnlock()
+            if (uiState.settings.settingsLocked) {
+                pendingPinAction = {
+                    settingsVm.grantSessionUnlock()
+                    onNavigate("settings")
+                }
+            } else {
                 onNavigate("settings")
             }
         },
@@ -297,20 +301,18 @@ fun HomeScreenContent(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (settings.showSosBar) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     HomeSOSButton(
                         onClick = onSOSClick
                     )
                 }
-            } else {
-                Spacer(Modifier.navigationBarsPadding())
             }
         }
     ) { innerPadding ->
@@ -324,7 +326,8 @@ fun HomeScreenContent(
                 notificationCount = activeNotificationsCount,
                 weatherData = weatherData,
                 onNotificationsClick = { onNavigate("notifications") },
-                onWeatherClick = { onNavigate("weather") }
+                onWeatherClick = { onNavigate("weather") },
+                onWifiClick = onWifiClick
             )
 
             // Big Apps / Speed Dial Switcher Tabs

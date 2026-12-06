@@ -601,4 +601,7 @@
     <string name="inst_sectie_veiligheid_sub">Emergency contacts, PIN lock, and safety</string>
     <string name="inst_sectie_taal_app">Language &amp; About ClearHome</string>
     <string name="inst_sectie_taal_app_sub">Language, setup wizard, and privacy</string>
+    <string name="menu_ontgrendelen">UNLOCK MENU</string>
+    <string name="niet_verbonden_wifi_sub">No active Wi-Fi network connected</string>
+    <string name="stel_eerst_pin_in">Set a 4–8 digit PIN first before locking Settings</string>
 </resources>

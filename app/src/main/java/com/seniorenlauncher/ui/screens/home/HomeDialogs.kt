@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
@@ -387,13 +389,23 @@ fun WifiDialog(
     }
 
     val isWifiEnabled = remember { wifiManager.isWifiEnabled }
-    
+    val connectivityManager = remember {
+        context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    }
+    val capabilities = remember { connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork) }
     val wifiInfo = if (isWifiEnabled) wifiManager.connectionInfo else null
-    val signalLevel = if (wifiInfo != null) {
+    val hasWifiTransport = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+    val isWifiConnected = isWifiEnabled && hasWifiTransport && wifiInfo != null && wifiInfo.networkId != -1
+    val signalLevel = if (isWifiConnected && wifiInfo != null) {
         WifiManager.calculateSignalLevel(wifiInfo.rssi, 5)
     } else 0
-    
-    val ssid = wifiInfo?.ssid?.removeSurrounding("\"") ?: i18n(R.string.niet_verbonden)
+
+    val rawSsid = wifiInfo?.ssid?.removeSurrounding("\"")?.trim().orEmpty()
+    val ssid = if (rawSsid.isEmpty() || rawSsid.equals("<unknown ssid>", ignoreCase = true)) {
+        i18n(R.string.wifi)
+    } else {
+        rawSsid
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -410,7 +422,7 @@ fun WifiDialog(
                 Spacer(Modifier.height(24.dp))
                 
                 val wifiIcon = when {
-                    !isWifiEnabled -> Icons.Default.WifiOff
+                    !isWifiEnabled || !isWifiConnected -> Icons.Default.WifiOff
                     signalLevel <= 1 -> Icons.Default.Wifi1Bar
                     signalLevel == 2 -> Icons.Default.Wifi2Bar
                     else -> Icons.Default.Wifi
@@ -420,48 +432,72 @@ fun WifiDialog(
                     wifiIcon,
                     contentDescription = null,
                     modifier = Modifier.size(100.dp),
-                    tint = if (isWifiEnabled) MaterialTheme.colorScheme.primary else Color.Gray
+                    tint = when {
+                        !isWifiEnabled -> Color.Gray
+                        !isWifiConnected -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.primary
+                    }
                 )
                 
                 Spacer(Modifier.height(24.dp))
                 
-                if (isWifiEnabled) {
-                    Text(
-                        i18n(R.string.verbonden_met),
-                        fontSize = 16.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        ssid,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    
-                    val strengthText = when(signalLevel) {
-                        0 -> i18n(R.string.geen_signaal)
-                        1 -> i18n(R.string.zwak_signaal)
-                        2 -> i18n(R.string.matig_signaal)
-                        3 -> i18n(R.string.goed_signaal)
-                        else -> i18n(R.string.uitstekend_signaal)
+                when {
+                    !isWifiEnabled -> {
+                        Text(
+                            i18n(R.string.uw_wifi_staat_uit),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
-                    Text(
-                        i18n(R.string.signaalsterkte, strengthText),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                } else {
-                    Text(
-                        i18n(R.string.uw_wifi_staat_uit),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    !isWifiConnected -> {
+                        Text(
+                            i18n(R.string.niet_verbonden),
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        Text(
+                            i18n(R.string.niet_verbonden_wifi_sub),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                    else -> {
+                        Text(
+                            i18n(R.string.verbonden_met),
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            ssid,
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        
+                        val strengthText = when(signalLevel) {
+                            0 -> i18n(R.string.geen_signaal)
+                            1 -> i18n(R.string.zwak_signaal)
+                            2 -> i18n(R.string.matig_signaal)
+                            3 -> i18n(R.string.goed_signaal)
+                            else -> i18n(R.string.uitstekend_signaal)
+                        }
+                        Text(
+                            i18n(R.string.signaalsterkte, strengthText),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
                 }
                 
                 Spacer(Modifier.height(32.dp))
