@@ -80,7 +80,7 @@ fun AppNavigation(
         composable("alarm") { AlarmScreen(onBack = { navController.popBackStack() }) }
         composable("calendar") { CalendarScreen(onBack = { navController.popBackStack() }) }
         composable("meds") { MedicationScreen(onBack = { navController.popBackStack() }) }
-        composable("weather") { WeatherScreen(onBack = { navController.popBackStack() }) }
+        composable("weather") { WeatherScreen(onBack = { navController.popBackStack() }, settingsVm = settingsVm) }
         composable("flashlight") { FlashlightScreen(onBack = { navController.popBackStack() }) }
         composable("magnifier") { MagnifierScreen(onBack = { navController.popBackStack() }) }
         composable("notes") { NotesScreen(onBack = { navController.popBackStack() }) }

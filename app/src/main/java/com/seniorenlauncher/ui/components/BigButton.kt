@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
 import com.seniorenlauncher.R
+import com.seniorenlauncher.util.i18n
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -57,7 +58,8 @@ fun BigButton(
     badge: Int? = null,
     small: Boolean = false,
     weatherText: String? = null,
-    heightOverride: Dp? = null
+    heightOverride: Dp? = null,
+    isMoving: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -94,10 +96,10 @@ fun BigButton(
                 spotColor = Color.Black.copy(alpha = 0.08f)
             )
             .clip(RoundedCornerShape(cornerRadius))
-            .background(MaterialTheme.colorScheme.surface)
+            .background(if (isMoving) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
             .border(
-                width = 1.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
+                width = if (isMoving) 3.dp else 1.5.dp,
+                color = if (isMoving) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(cornerRadius)
             )
             .combinedClickable(
@@ -177,13 +179,28 @@ fun BigButton(
                 text = label,
                 fontSize = labelSize.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { if (it.hasVisualOverflow && labelSize > 10f) labelSize -= 1f }
             )
+            if (isMoving) {
+                Spacer(Modifier.height(4.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primary
+                ) {
+                    Text(
+                        text = i18n(R.string.verplaats_badge),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
         }
 
         if (badge != null && badge > 0) {

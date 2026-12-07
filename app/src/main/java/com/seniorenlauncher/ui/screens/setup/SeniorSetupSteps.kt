@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.AppTheme
 import com.seniorenlauncher.data.model.QuickContact
+import com.seniorenlauncher.data.model.SwipeDirection
 import com.seniorenlauncher.ui.screens.SettingsViewModel
 import kotlinx.coroutines.launch
 
@@ -147,6 +148,73 @@ fun SeniorColorsStep(onNext: () -> Unit, settingsVm: SettingsViewModel) {
         
         Spacer(Modifier.height(12.dp))
         
+        Button(
+            onClick = onNext,
+            modifier = Modifier.fillMaxWidth().height(80.dp),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Text(i18n(R.string.volgende_2), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+fun SeniorSwipeDirectionStep(onNext: () -> Unit, settingsVm: SettingsViewModel) {
+    val settings by settingsVm.settings.collectAsState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                i18n(R.string.kies_veegrichting_vraag),
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(32.dp))
+
+            val options = listOf(
+                SwipeDirection.HORIZONTAL to ("↔️ " + i18n(R.string.veeg_links_rechts)),
+                SwipeDirection.VERTICAL to ("↕️ " + i18n(R.string.veeg_omhoog_omlaag))
+            )
+            options.forEach { (dir, label) ->
+                val selected = settings.swipeDirection == dir
+                Surface(
+                    onClick = { settingsVm.updateSwipeDirection(dir) },
+                    modifier = Modifier.fillMaxWidth().height(110.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                    border = androidx.compose.foundation.BorderStroke(
+                        width = if (selected) 4.dp else 1.5.dp,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            label,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
         Button(
             onClick = onNext,
             modifier = Modifier.fillMaxWidth().height(80.dp),

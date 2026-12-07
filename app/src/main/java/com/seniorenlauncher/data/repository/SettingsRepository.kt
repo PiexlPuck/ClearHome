@@ -6,6 +6,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.seniorenlauncher.data.model.AppTheme
 import com.seniorenlauncher.data.model.AppSettings
 import com.seniorenlauncher.data.model.LayoutType
+import com.seniorenlauncher.data.model.SwipeDirection
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -41,6 +42,8 @@ class SettingsRepository(private val context: Context) {
         val TILE_COLORS = stringPreferencesKey("tile_colors")
         val SHOW_SOS_BAR = booleanPreferencesKey("show_sos_bar")
         val CONFIRM_SPEED_DIAL_CALL = booleanPreferencesKey("confirm_speed_dial_call")
+        val SWIPE_DIRECTION = stringPreferencesKey("swipe_direction")
+        val WEATHER_APP_PACKAGE = stringPreferencesKey("weather_app_package")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -83,7 +86,9 @@ class SettingsRepository(private val context: Context) {
                 } catch (e: Exception) { emptyMap<String, Long>() }
             } ?: emptyMap(),
             showSosBar = prefs[SHOW_SOS_BAR] ?: true,
-            confirmSpeedDialCall = prefs[CONFIRM_SPEED_DIAL_CALL] ?: false
+            confirmSpeedDialCall = prefs[CONFIRM_SPEED_DIAL_CALL] ?: false,
+            swipeDirection = try { SwipeDirection.valueOf(prefs[SWIPE_DIRECTION] ?: SwipeDirection.HORIZONTAL.name) } catch (e: Exception) { SwipeDirection.HORIZONTAL },
+            weatherAppPackage = prefs[WEATHER_APP_PACKAGE]
         )
     }
 
@@ -110,6 +115,9 @@ class SettingsRepository(private val context: Context) {
             prefs[TILE_COLORS] = JSONObject(updated.tileColors.mapValues { it.value }).toString()
             prefs[SHOW_SOS_BAR] = updated.showSosBar
             prefs[CONFIRM_SPEED_DIAL_CALL] = updated.confirmSpeedDialCall
+            prefs[SWIPE_DIRECTION] = updated.swipeDirection.name
+            if (updated.weatherAppPackage != null) prefs[WEATHER_APP_PACKAGE] = updated.weatherAppPackage
+            else prefs.remove(WEATHER_APP_PACKAGE)
         }
     }
 
@@ -202,6 +210,17 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setConfirmSpeedDialCall(confirm: Boolean) {
         context.dataStore.edit { it[CONFIRM_SPEED_DIAL_CALL] = confirm }
+    }
+
+    suspend fun setSwipeDirection(direction: SwipeDirection) {
+        context.dataStore.edit { it[SWIPE_DIRECTION] = direction.name }
+    }
+
+    suspend fun setWeatherAppPackage(packageName: String?) {
+        context.dataStore.edit {
+            if (packageName.isNullOrBlank()) it.remove(WEATHER_APP_PACKAGE)
+            else it[WEATHER_APP_PACKAGE] = packageName
+        }
     }
 
     suspend fun updateSteps(sensorValue: Float) {

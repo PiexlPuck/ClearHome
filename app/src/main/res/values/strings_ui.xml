@@ -611,4 +611,21 @@
     <string name="update_beschikbaar_tekst">Versie %1$s is beschikbaar. Tik om te openen en bij te werken.</string>
     <string name="update_klaar_titel">ClearHome %1$s klaar om te installeren</string>
     <string name="update_klaar_tekst">Tik hier om de update nu te installeren.</string>
+    <string name="setup_license_title">GPL-3.0 Licentie &amp; Geen Garantie</string>
+    <string name="setup_license_desc">ClearHome is open-source software (GNU GPL-3.0) en wordt geleverd \'zoals het is\' zonder enige garantie. De ontwikkelaar is niet aansprakelijk voor enige schade, gemiste oproepen of problemen door het gebruik van deze app.</string>
+    <string name="weer_app_kiezen">Weer-app kiezen (bijv. BOM)</string>
+    <string name="ingebouwd_weer">ClearHome Ingebouwd Weer</string>
+    <string name="actief_weer_app">Geselecteerd: %1$s</string>
+    <string name="luchtvochtigheid_wind">Luchtvochtigheid %1$d%% • Wind %2$d km/u</string>
+    <string name="veegrichting">Veegrichting startscherm</string>
+    <string name="veeg_links_rechts">Links / Rechts</string>
+    <string name="veeg_omhoog_omlaag">Omhoog / Omlaag</string>
+    <string name="kies_veegrichting_vraag">Hoe wilt u tussen de pagina\'s op het startscherm vegen?</string>
+    <string name="verplaats_op_startscherm">Verplaats op startscherm</string>
+    <string name="bezig_met_verplaatsen">Verplaatsen: %1$s — Tik waar deze moet staan</string>
+    <string name="klaar">Klaar</string>
+    <string name="verplaats_badge">VERPLAATSEN</string>
+    <string name="sos_bevestig_titel">SOS Noodoproep starten?</string>
+    <string name="sos_bevestig_tekst">Hiermee wordt een noodmelding gestart en worden uw noodcontacten gewaarschuwd.</string>
+    <string name="ja_start_sos">JA, START SOS</string>
 </resources>

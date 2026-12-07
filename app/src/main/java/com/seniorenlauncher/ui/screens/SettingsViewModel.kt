@@ -161,6 +161,19 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
+    fun moveAppToPosition(appId: String, currentOrderedIds: List<String>, targetIndex: Int) {
+        viewModelScope.launch {
+            val list = currentOrderedIds.toMutableList()
+            val currentIndex = list.indexOf(appId)
+            if (currentIndex == -1) return@launch
+            val clampedTarget = targetIndex.coerceIn(0, list.lastIndex)
+            if (clampedTarget == currentIndex) return@launch
+            val item = list.removeAt(currentIndex)
+            list.add(clampedTarget, item)
+            repository.setAppOrder(list)
+        }
+    }
+
     fun setTileColor(appId: String, color: Long?) {
         viewModelScope.launch {
             val updated = settings.value.tileColors.toMutableMap()
@@ -200,6 +213,14 @@ class SettingsViewModel : ViewModel() {
 
     fun toggleConfirmSpeedDialCall() {
         viewModelScope.launch { repository.setConfirmSpeedDialCall(!settings.value.confirmSpeedDialCall) }
+    }
+
+    fun updateSwipeDirection(direction: SwipeDirection) {
+        viewModelScope.launch { repository.setSwipeDirection(direction) }
+    }
+
+    fun setWeatherAppPackage(packageName: String?) {
+        viewModelScope.launch { repository.setWeatherAppPackage(packageName) }
     }
 
     fun lockSettings() {

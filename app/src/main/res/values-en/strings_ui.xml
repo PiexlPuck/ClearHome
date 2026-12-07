@@ -611,4 +611,21 @@
     <string name="update_beschikbaar_tekst">Version %1$s is available. Tap to open and update.</string>
     <string name="update_klaar_titel">ClearHome %1$s ready to install</string>
     <string name="update_klaar_tekst">Tap here to install the update now.</string>
+    <string name="setup_license_title">GPL-3.0 License &amp; No Warranty</string>
+    <string name="setup_license_desc">ClearHome is open-source software (GNU GPL-3.0) provided \'as is\' with no warranty of any kind. The developer is not liable for any damages, missed calls, or issues arising from using this app.</string>
+    <string name="weer_app_kiezen">Weather app / provider (e.g. BOM)</string>
+    <string name="ingebouwd_weer">ClearHome Built-in Weather</string>
+    <string name="actief_weer_app">Selected: %1$s</string>
+    <string name="luchtvochtigheid_wind">Humidity %1$d%% • Wind %2$d km/h</string>
+    <string name="veegrichting">Home Swipe Direction</string>
+    <string name="veeg_links_rechts">Left / Right</string>
+    <string name="veeg_omhoog_omlaag">Up / Down</string>
+    <string name="kies_veegrichting_vraag">How would you like to swipe between Home screen pages?</string>
+    <string name="verplaats_op_startscherm">Move on Home Screen</string>
+    <string name="bezig_met_verplaatsen">Moving: %1$s — Tap where to place it</string>
+    <string name="klaar">Done</string>
+    <string name="verplaats_badge">MOVING</string>
+    <string name="sos_bevestig_titel">Start SOS Emergency Alert?</string>
+    <string name="sos_bevestig_tekst">This will start an emergency countdown and alert your emergency contacts.</string>
+    <string name="ja_start_sos">YES, START SOS</string>
 </resources>

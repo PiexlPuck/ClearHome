@@ -100,157 +100,176 @@ fun HomeTopBar(
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                // Left: Time & Date
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = currentTime,
-                        maxLines = 1,
-                        softWrap = false,
-                        fontSize = 38.sp,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        letterSpacing = (-1).sp,
-                        lineHeight = 40.sp
-                    )
-                    Text(
-                        text = currentDate,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                // Right: Weather pill + Battery/Wi-Fi + Notification Bell
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    // Left: Time & Date (never crowded by disconnected Wi-Fi text)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = currentTime,
+                            maxLines = 1,
+                            softWrap = false,
+                            fontSize = 38.sp,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            letterSpacing = (-1).sp,
+                            lineHeight = 40.sp
+                        )
+                        Text(
+                            text = currentDate,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    // Right: Weather pill + Battery/Wi-Fi icon + Notification Bell
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        if (weatherData != null) {
-                            Surface(
-                                onClick = onWeatherClick,
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (weatherData != null) {
+                                Surface(
+                                    onClick = onWeatherClick,
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer
                                 ) {
-                                    Text(
-                                        text = getHomeWeatherEmoji(weatherData.iconUrl),
-                                        fontSize = 14.sp
-                                    )
-                                    Text(
-                                        text = "${weatherData.temp.toInt()}°",
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Black,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = getHomeWeatherEmoji(weatherData.iconUrl),
+                                            fontSize = 14.sp
+                                        )
+                                        Text(
+                                            text = "${weatherData.temp.toInt()}°",
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Black,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                }
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isCharging) Icons.Default.BatteryChargingFull
+                                    else if (batteryLevel < 20) Icons.Default.BatteryAlert
+                                    else Icons.Default.BatteryFull,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = if (batteryLevel < 20 && !isCharging) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.secondary
+                                )
+                                Text(
+                                    text = "$batteryLevel%",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Surface(
+                                    onClick = onWifiClick,
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = Color.Transparent
+                                ) {
+                                    Icon(
+                                        imageVector = if (isWifiConnected) Icons.Default.Wifi else Icons.Default.WifiOff,
+                                        contentDescription = if (isWifiConnected) i18n(R.string.wifi) else i18n(R.string.niet_verbonden),
+                                        modifier = Modifier.padding(2.dp).size(18.dp),
+                                        tint = if (isWifiConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                                     )
                                 }
                             }
                         }
 
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        // Notification Bell
+                        Surface(
+                            onClick = onNotificationsClick,
+                            modifier = Modifier.size(50.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (notificationCount > 0) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Icon(
-                                imageVector = if (isCharging) Icons.Default.BatteryChargingFull
-                                else if (batteryLevel < 20) Icons.Default.BatteryAlert
-                                else Icons.Default.BatteryFull,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                                tint = if (batteryLevel < 20 && !isCharging) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.secondary
-                            )
-                            Text(
-                                text = "$batteryLevel%",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Surface(
-                                onClick = onWifiClick,
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (isWifiConnected) Color.Transparent
-                                else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = if (isWifiConnected) Icons.Default.Wifi else Icons.Default.WifiOff,
-                                        contentDescription = if (isWifiConnected) i18n(R.string.wifi) else i18n(R.string.niet_verbonden),
-                                        modifier = Modifier.size(16.dp),
-                                        tint = if (isWifiConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                                    )
-                                    if (!isWifiConnected) {
-                                        Text(
-                                            text = i18n(R.string.niet_verbonden),
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Black,
-                                            color = MaterialTheme.colorScheme.error,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Notifications,
+                                    contentDescription = i18n(R.string.meldingen_2),
+                                    modifier = Modifier.size(24.dp),
+                                    tint = if (notificationCount > 0) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (notificationCount > 0) {
+                                    Surface(
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(3.dp)
+                                            .size(19.dp),
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.error,
+                                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.surface)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = "$notificationCount",
+                                                color = Color.White,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Black
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                }
 
-                    // Notification Bell
+                if (!isWifiConnected) {
                     Surface(
-                        onClick = onNotificationsClick,
-                        modifier = Modifier.size(50.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (notificationCount > 0) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        onClick = onWifiClick,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.75f)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
                             Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = i18n(R.string.meldingen_2),
-                                modifier = Modifier.size(24.dp),
-                                tint = if (notificationCount > 0) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant
+                                imageVector = Icons.Default.WifiOff,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp),
+                                tint = MaterialTheme.colorScheme.error
                             )
-                            if (notificationCount > 0) {
-                                Surface(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(3.dp)
-                                        .size(19.dp),
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.error,
-                                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.surface)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = "$notificationCount",
-                                            color = Color.White,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Black
-                                        )
-                                    }
-                                }
-                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = i18n(R.string.niet_verbonden) + " • " + i18n(R.string.wifi_instellingen),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }

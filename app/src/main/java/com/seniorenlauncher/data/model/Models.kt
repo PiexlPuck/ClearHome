@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 
 enum class AppTheme { CLASSIC, HIGH_CONTRAST, LIGHT }
 enum class LayoutType { GRID_2x3, GRID_3x4, GRID_1x1 }
+enum class SwipeDirection { HORIZONTAL, VERTICAL }
 
 data class AppSettings(
     val theme: AppTheme = AppTheme.LIGHT,
@@ -29,7 +30,9 @@ data class AppSettings(
     val appOrder: List<String> = emptyList(),
     val tileColors: Map<String, Long> = emptyMap(),
     val showSosBar: Boolean = true,
-    val confirmSpeedDialCall: Boolean = false
+    val confirmSpeedDialCall: Boolean = false,
+    val swipeDirection: SwipeDirection = SwipeDirection.HORIZONTAL,
+    val weatherAppPackage: String? = null
 )
 
 @Entity(tableName = "contacts")

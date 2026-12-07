@@ -623,6 +623,7 @@ fun SOSCountdownDialog(
     onConfirm: () -> Unit
 ) {
     val context = LocalContext.current
+    var confirmed by remember { mutableStateOf(false) }
     var secondsLeft by remember { mutableIntStateOf(5) }
     var hasPermission by remember { mutableStateOf(PermissionUtils.hasSosPermissions(context)) }
 
@@ -644,7 +645,8 @@ fun SOSCountdownDialog(
         return
     }
     
-    LaunchedEffect(Unit) {
+    LaunchedEffect(confirmed) {
+        if (!confirmed) return@LaunchedEffect
         val toneG = ToneGenerator(AudioManager.STREAM_ALARM, 100)
         while (secondsLeft > 0) {
             toneG.startTone(ToneGenerator.TONE_CDMA_PIP, 200)
@@ -656,7 +658,7 @@ fun SOSCountdownDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+        properties = DialogProperties(dismissOnBackPress = !confirmed, dismissOnClickOutside = false)
     ) {
         Card(
             shape = RoundedCornerShape(40.dp),
@@ -671,46 +673,83 @@ fun SOSCountdownDialog(
                 Icon(
                     Icons.Default.Warning,
                     contentDescription = null,
-                    modifier = Modifier.size(120.dp),
+                    modifier = Modifier.size(if (confirmed) 120.dp else 88.dp),
                     tint = Color.White
                 )
                 
-                Spacer(Modifier.height(24.dp))
-                
-                Text(
-                    i18n(R.string.sos_alarm_wordt_verstuurd_over),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White,
-                    textAlign = TextAlign.Center
-                )
-                
-                Spacer(Modifier.height(16.dp))
-                
-                Text(
-                    "$secondsLeft",
-                    fontSize = 140.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White
-                )
-                
-                Spacer(Modifier.height(32.dp))
-                
-                val stopInteractionSource = remember { MutableInteractionSource() }
-                val stopPressed by stopInteractionSource.collectIsPressedAsState()
-                val stopScale by animateFloatAsState(
-                    targetValue = if (stopPressed) 0.94f else 1f,
-                    animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)
-                )
+                Spacer(Modifier.height(20.dp))
 
-                Button(
-                    onClick = onDismiss,
-                    interactionSource = stopInteractionSource,
-                    modifier = Modifier.fillMaxWidth().height(90.dp).scale(stopScale),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFFEF4444)),
-                    shape = RoundedCornerShape(40.dp)
-                ) {
-                    Text(i18n(R.string.stop_annuleer), fontSize = 26.sp, fontWeight = FontWeight.Black)
+                if (!confirmed) {
+                    Text(
+                        i18n(R.string.sos_bevestig_titel),
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        i18n(R.string.sos_bevestig_tekst),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = 0.9f),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(28.dp))
+                    Button(
+                        onClick = { confirmed = true },
+                        modifier = Modifier.fillMaxWidth().height(84.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFFEF4444)),
+                        shape = RoundedCornerShape(32.dp)
+                    ) {
+                        Text(i18n(R.string.ja_start_sos), fontSize = 22.sp, fontWeight = FontWeight.Black)
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.fillMaxWidth().height(72.dp),
+                        border = BorderStroke(2.dp, Color.White),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                        shape = RoundedCornerShape(32.dp)
+                    ) {
+                        Text(i18n(R.string.annuleren), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    }
+                } else {
+                    Text(
+                        i18n(R.string.sos_alarm_wordt_verstuurd_over),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White,
+                        textAlign = TextAlign.Center
+                    )
+                    
+                    Spacer(Modifier.height(16.dp))
+                    
+                    Text(
+                        "$secondsLeft",
+                        fontSize = 140.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White
+                    )
+                    
+                    Spacer(Modifier.height(32.dp))
+                    
+                    val stopInteractionSource = remember { MutableInteractionSource() }
+                    val stopPressed by stopInteractionSource.collectIsPressedAsState()
+                    val stopScale by animateFloatAsState(
+                        targetValue = if (stopPressed) 0.94f else 1f,
+                        animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)
+                    )
+
+                    Button(
+                        onClick = onDismiss,
+                        interactionSource = stopInteractionSource,
+                        modifier = Modifier.fillMaxWidth().height(90.dp).scale(stopScale),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFFEF4444)),
+                        shape = RoundedCornerShape(40.dp)
+                    ) {
+                        Text(i18n(R.string.stop_annuleer), fontSize = 26.sp, fontWeight = FontWeight.Black)
+                    }
                 }
             }
         }

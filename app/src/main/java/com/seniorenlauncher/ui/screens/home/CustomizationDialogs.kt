@@ -67,10 +67,7 @@ fun TileOptionsDialog(
     appName: String,
     appId: String,
     currentColor: Long?,
-    canMoveEarlier: Boolean,
-    canMoveLater: Boolean,
-    onMoveEarlier: () -> Unit,
-    onMoveLater: () -> Unit,
+    onStartMove: () -> Unit,
     onColorSelected: (Long?) -> Unit,
     onHideOrRemove: () -> Unit,
     onDismiss: () -> Unit
@@ -111,47 +108,23 @@ fun TileOptionsDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                // Reorder row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                // Visual Move Mode button
+                Button(
+                    onClick = onStartMove,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 68.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6), contentColor = Color.White)
                 ) {
-                    Button(
-                        onClick = onMoveEarlier,
-                        enabled = canMoveEarlier,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 68.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            i18n(R.string.verplaats_eerder),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Black,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                    Button(
-                        onClick = onMoveLater,
-                        enabled = canMoveLater,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 68.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
-                    ) {
-                        Text(
-                            i18n(R.string.verplaats_later),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Black,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, modifier = Modifier.size(22.dp))
-                    }
+                    Icon(Icons.Default.OpenWith, null, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        i18n(R.string.verplaats_op_startscherm),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Black,
+                        textAlign = TextAlign.Center
+                    )
                 }
 
                 // Tile color picker

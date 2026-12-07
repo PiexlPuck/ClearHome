@@ -116,7 +116,8 @@ fun SetupWizardScreen(
                 4 -> DefaultAppsSetupScreen(onNext = { seniorStep = 5 }, isSenior = true)
                 5 -> SeniorReadingStep(onNext = { seniorStep = 6 }, settingsVm = settingsVm)
                 6 -> SeniorColorsStep(onNext = { seniorStep = 7 }, settingsVm = settingsVm)
-                7 -> {
+                7 -> SeniorSwipeDirectionStep(onNext = { seniorStep = 8 }, settingsVm = settingsVm)
+                8 -> {
                     if (sosCount.isNotEmpty()) {
                         LaunchedEffect(Unit) {
                             settingsVm.completeSetup()
@@ -285,6 +286,14 @@ fun PrivacyConsentScreen(
                     icon = Icons.Default.Info,
                     title = stringResource(R.string.privacy_rights_title),
                     description = stringResource(R.string.privacy_rights_desc)
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                PrivacyPoint(
+                    icon = Icons.Default.VerifiedUser,
+                    title = stringResource(R.string.setup_license_title),
+                    description = stringResource(R.string.setup_license_desc)
                 )
             }
         }

@@ -7,7 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
-import android.speech.tts.TextToSpeech
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,32 +32,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.rememberAsyncImagePainter
 import com.seniorenlauncher.data.model.WeatherLocation
-import com.seniorenlauncher.data.model.SafetyStatus
 import com.seniorenlauncher.data.model.DayPartForecast
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.util.AppLauncher
+import com.seniorenlauncher.util.InstalledApp
 import java.util.*
 
 @Composable
-fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel()) {
+fun WeatherScreen(
+    onBack: () -> Unit,
+    viewModel: WeatherViewModel = viewModel(),
+    settingsVm: SettingsViewModel = viewModel()
+) {
     val context = LocalContext.current
     val weatherData by viewModel.currentWeather.collectAsState()
-    val safetyStatus by viewModel.safetyStatus.collectAsState()
     val dayParts by viewModel.dayParts.collectAsState()
     val selectedLocation by viewModel.selectedLocation.collectAsState()
     val savedLocations by viewModel.savedLocations.collectAsState()
+    val settings by settingsVm.settings.collectAsState()
     
     var showLocationDialog by remember { mutableStateOf(false) }
+    var showWeatherAppDialog by remember { mutableStateOf(false) }
 
     var hasLocationPermission by remember { 
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) 
@@ -74,12 +80,6 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
-    DisposableEffect(Unit) {
-        tts = TextToSpeech(context) { status -> if (status == TextToSpeech.SUCCESS) tts?.language = com.seniorenlauncher.util.Str.locale() }
-        onDispose { tts?.stop(); tts?.shutdown() }
     }
 
     Scaffold(
@@ -112,7 +112,7 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                 }
             }
 
-            // Location Selection Button (Glass Pill)
+            // Location + External Weather Provider buttons
             val interactionSourceLoc = remember { MutableInteractionSource() }
             val pressedLoc by interactionSourceLoc.collectIsPressedAsState()
             val scaleLoc by animateFloatAsState(if (pressedLoc) 0.94f else 1f, spring(dampingRatio = 0.7f), label = "scale")
@@ -120,26 +120,63 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .height(80.dp)
+                    .padding(vertical = 6.dp)
+                    .height(68.dp)
                     .scale(scaleLoc)
                     .clickable(
                         interactionSource = interactionSourceLoc,
                         indication = null,
                         onClick = { showLocationDialog = true }
                     ),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    Icon(Icons.Default.LocationOn, null, tint = Color(0xFF6366F1), modifier = Modifier.size(28.dp))
+                    Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(12.dp))
                     Text(i18n(R.string.andere_stad_kiezen), fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+
+            val selectedWeatherAppName = remember(settings.weatherAppPackage) {
+                settings.weatherAppPackage?.let { pkg -> AppLauncher.getAppInfo(context, pkg)?.name }
+            }
+            Surface(
+                onClick = { showWeatherAppDialog = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp)
+                    .heightIn(min = 56.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.WbSunny, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text(i18n(R.string.weer_app_kiezen), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                selectedWeatherAppName ?: i18n(R.string.ingebouwd_weer),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -149,70 +186,48 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                 }
             } else {
                 val data = weatherData!!
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    SafetyTrafficLight(safetyStatus, data.temp)
-                    
-                    // Main Weather Display
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // Clean Current Weather Card
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(28.dp),
                         color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
-                        Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(i18n(R.string.kledingadvies), fontSize = 14.sp, fontWeight = FontWeight.Black, color = Color(0xFF6366F1), letterSpacing = 2.sp)
-                            Spacer(Modifier.height(12.dp))
-                            Text(data.clothingIcons, fontSize = 80.sp)
-                        }
-                    }
-
-                    // Large Audio Orb
-                    val interactionSourceAudio = remember { MutableInteractionSource() }
-                    val pressedAudio by interactionSourceAudio.collectIsPressedAsState()
-                    val scaleAudio by animateFloatAsState(if (pressedAudio) 0.94f else 1f, spring(dampingRatio = 0.7f), label = "scale")
-
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(110.dp)
-                            .scale(scaleAudio)
-                            .clickable(
-                                interactionSource = interactionSourceAudio,
-                                indication = null,
-                                onClick = {
-                                    val statusText = when(safetyStatus) {
-                                        SafetyStatus.RED -> if (data.temp > 30) i18n(R.string.blijf_binnen_extreem_warm) else i18n(R.string.blijf_binnen_gevaarlijk_weer)
-                                        SafetyStatus.ORANGE -> i18n(R.string.let_op_kans_op_regen)
-                                        SafetyStatus.GREEN -> i18n(R.string.heerlijk_weer_om_buiten_te)
-                                    }
-                                    val speech = i18n(R.string.het_is_nu_graden, data.temp.toInt(), statusText, data.gardenAdvice, data.windowAdvice, data.activityAdvice, data.uvAdvice)
-                                    tts?.speak(speech, TextToSpeech.QUEUE_FLUSH, null, "WeatherSpeak")
-                                }
-                            ),
-                        shape = RoundedCornerShape(40.dp),
-                        color = Color(0xFF6366F1), // Modern Indigo
-                        shadowElevation = 8.dp
-                    ) {
-                        Row(
-                            Modifier.padding(horizontal = 24.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                        Column(
+                            Modifier.padding(28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.VolumeUp, null, modifier = Modifier.size(44.dp), tint = Color.White)
-                            Spacer(Modifier.width(20.dp))
-                            Text(i18n(R.string.luister_naar_advies), fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
+                            Text(getWeatherEmoji(data.iconUrl), fontSize = 68.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = "${data.temp.toInt()}°",
+                                fontSize = 58.sp,
+                                fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = data.condition,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = i18n(R.string.luchtvochtigheid_wind, data.humidity, data.windSpeed.toInt()),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
 
-                    if (data.gardenAdvice.isNotEmpty()) AdviceCard(data.gardenAdvice, Color(0xFF10B981), "🌱")
-                    if (data.windowAdvice.isNotEmpty()) AdviceCard(data.windowAdvice, Color(0xFF3B82F6), "🪟")
-                    if (data.activityAdvice.isNotEmpty()) AdviceCard(data.activityAdvice, Color(0xFF8B5CF6), "🚶")
-                    if (data.uvAdvice.isNotEmpty()) AdviceCard(data.uvAdvice, Color(0xFFF59E0B), "☀️")
-
-                    Text(i18n(R.string.dagdelen), fontSize = 22.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.padding(top = 8.dp))
+                    Text(i18n(R.string.dagdelen), fontSize = 22.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.padding(top = 4.dp))
                     dayParts.forEach { part -> DayPartCard(part) }
                     
-                    Spacer(Modifier.height(32.dp))
+                    Spacer(Modifier.height(24.dp))
                 }
             }
         }
@@ -227,47 +242,154 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
             onDelete = { viewModel.deleteLocation(it) }
         )
     }
+
+    if (showWeatherAppDialog) {
+        WeatherAppPickerDialog(
+            selectedPackage = settings.weatherAppPackage,
+            onDismiss = { showWeatherAppDialog = false },
+            onSelect = { pkg ->
+                settingsVm.setWeatherAppPackage(pkg)
+                showWeatherAppDialog = false
+                if (pkg != null) {
+                    AppLauncher.launchApp(context, pkg)
+                }
+            }
+        )
+    }
 }
 
 @Composable
-fun AdviceCard(text: String, accentColor: Color, icon: String) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(40.dp),
-        color = accentColor.copy(alpha = 0.1f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.3f))
-    ) {
-        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(64.dp).background(accentColor.copy(alpha = 0.2f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(icon, fontSize = 32.sp)
-            }
-            Spacer(Modifier.width(20.dp))
-            Text(text, fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+fun WeatherAppPickerDialog(
+    selectedPackage: String?,
+    onDismiss: () -> Unit,
+    onSelect: (String?) -> Unit
+) {
+    val context = LocalContext.current
+    val installedApps by produceState<List<InstalledApp>>(initialValue = emptyList(), context) {
+        val all = AppLauncher.getInstalledApps(context, includeIcons = true)
+        val keywords = listOf("bom", "weather", "weer", "meteo", "willy", "climate", "forecast", "rain")
+        value = all.sortedWith(
+            compareByDescending<InstalledApp> { app ->
+                keywords.any { kw ->
+                    app.name.contains(kw, ignoreCase = true) ||
+                        app.packageName.contains(kw, ignoreCase = true)
+                }
+            }.thenBy { it.name.lowercase() }
+        )
+    }
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(query, installedApps) {
+        if (query.isBlank()) installedApps
+        else installedApps.filter {
+            it.name.contains(query, ignoreCase = true) ||
+                it.packageName.contains(query, ignoreCase = true)
         }
     }
-}
 
-@Composable
-fun SafetyTrafficLight(status: SafetyStatus, temp: Double) {
-    val (color, text) = when(status) {
-        SafetyStatus.RED -> Color(0xFFEF4444) to if (temp > 30) i18n(R.string.extreme_hitte_blijf_binnen) else i18n(R.string.gevaarlijk_weer_blijf_binnen)
-        SafetyStatus.ORANGE -> Color(0xFFF59E0B) to i18n(R.string.pas_op_kans_op_regen)
-        SafetyStatus.GREEN -> Color(0xFF10B981) to i18n(R.string.veilig_heerlijk_weer_om_buiten)
-    }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            Modifier.fillMaxWidth().fillMaxHeight(0.85f),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.padding(22.dp)) {
+                Text(
+                    i18n(R.string.weer_app_kiezen),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(14.dp))
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(40.dp),
-        color = color.copy(alpha = 0.15f),
-        border = BorderStroke(3.dp, color)
-    ) {
-        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            Box(Modifier.size(16.dp).background(color, CircleShape))
-            Spacer(Modifier.width(16.dp))
-            Text(text.uppercase(), fontSize = 18.sp, fontWeight = FontWeight.Black, color = color, textAlign = TextAlign.Center)
+                Surface(
+                    onClick = { onSelect(null) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (selectedPackage == null) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(
+                        if (selectedPackage == null) 2.dp else 1.dp,
+                        if (selectedPackage == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.WbSunny, null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            i18n(R.string.ingebouwd_weer),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (selectedPackage == null) {
+                            Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(i18n(R.string.zoek_een_app)) },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    shape = RoundedCornerShape(20.dp),
+                    singleLine = true
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(filtered, key = { it.packageName }) { app ->
+                        val isSelected = selectedPackage == app.packageName
+                        Surface(
+                            onClick = { onSelect(app.packageName) },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(
+                                if (isSelected) 2.dp else 1.dp,
+                                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                            )
+                        ) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (app.icon != null) {
+                                    Image(
+                                        painter = rememberAsyncImagePainter(app.icon),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                }
+                                Text(
+                                    app.name,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (isSelected) {
+                                    Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Text(i18n(R.string.sluiten), fontWeight = FontWeight.Black)
+                }
+            }
         }
     }
 }

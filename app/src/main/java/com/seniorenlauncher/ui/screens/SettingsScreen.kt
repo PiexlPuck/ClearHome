@@ -66,6 +66,8 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         onToggleChargingReminder = { vm.toggleChargingReminder() },
         onToggleShowSosBar = { vm.toggleShowSosBar() },
         onToggleConfirmSpeedDialCall = { vm.toggleConfirmSpeedDialCall() },
+        onUpdateSwipeDirection = { vm.updateSwipeDirection(it) },
+        onSelectWeatherApp = { vm.setWeatherAppPackage(it) },
         onLockSettings = { vm.lockSettings() }
     )
 }
@@ -90,6 +92,8 @@ fun SettingsScreenContent(
     onLockSettings: () -> Unit,
     onToggleShowSosBar: () -> Unit = {},
     onToggleConfirmSpeedDialCall: () -> Unit = {},
+    onUpdateSwipeDirection: (SwipeDirection) -> Unit = {},
+    onSelectWeatherApp: (String?) -> Unit = {},
     isSessionUnlocked: Boolean = false,
     onGrantSessionUnlock: () -> Unit = {},
     onChangePin: (String) -> Unit = {}
@@ -104,6 +108,7 @@ fun SettingsScreenContent(
     var lockoutSeconds by remember { mutableStateOf(SecurityUtils.getPinLockoutRemainingSeconds(context)) }
     var showChangePinDialog by remember { mutableStateOf(false) }
     var lockAfterPinSave by remember { mutableStateOf(false) }
+    var showWeatherAppDialog by remember { mutableStateOf(false) }
     
     // Update status
     var isCheckingUpdate by remember { mutableStateOf(false) }
@@ -312,6 +317,39 @@ fun SettingsScreenContent(
                     onToggleConfirmSpeedDialCall()
                 }
 
+                Spacer(Modifier.height(10.dp))
+                Text(i18n(R.string.veegrichting), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        SwipeDirection.HORIZONTAL to i18n(R.string.veeg_links_rechts),
+                        SwipeDirection.VERTICAL to i18n(R.string.veeg_omhoog_omlaag)
+                    ).forEach { (dir, label) ->
+                        val selected = settings.swipeDirection == dir
+                        Button(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onUpdateSwipeDirection(dir)
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()
+                        ) {
+                            Text(label, fontSize = 14.sp, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+                val weatherAppLabel = remember(settings.weatherAppPackage) {
+                    settings.weatherAppPackage?.let { pkg ->
+                        com.seniorenlauncher.util.AppLauncher.getAppInfo(context, pkg)?.name
+                    } ?: i18n(R.string.ingebouwd_weer)
+                }
+                SettRow(i18n(R.string.weer_app_kiezen) + " (" + weatherAppLabel + ")") {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    showWeatherAppDialog = true
+                }
+
                 HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
                 Text(i18n(R.string.zichtbare_apps), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
@@ -498,6 +536,17 @@ fun SettingsScreenContent(
 
             Spacer(Modifier.height(40.dp))
         }
+    }
+
+    if (showWeatherAppDialog) {
+        WeatherAppPickerDialog(
+            selectedPackage = settings.weatherAppPackage,
+            onDismiss = { showWeatherAppDialog = false },
+            onSelect = { pkg ->
+                onSelectWeatherApp(pkg)
+                showWeatherAppDialog = false
+            }
+        )
     }
 
     if (showChangePinDialog) {

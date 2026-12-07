@@ -3,13 +3,17 @@ import com.seniorenlauncher.R
 import com.seniorenlauncher.util.i18n
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -57,6 +61,7 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
 
     var showAppPickerFor by remember { mutableStateOf<String?>(null) }
     var editingAppId by remember { mutableStateOf<String?>(null) }
+    var movingAppId by remember { mutableStateOf<String?>(null) }
     var editingContactId by remember { mutableStateOf<Long?>(null) }
     var showAddContactDialog by remember { mutableStateOf(false) }
     var confirmCallContact by remember { mutableStateOf<QuickContact?>(null) }
@@ -73,6 +78,22 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
         activeNotificationsCount = activeNotifications.size,
         badgeCounts = badgeCounts,
         pendingMedsCount = uiState.pendingMedsCount,
+        movingAppId = movingAppId,
+        onCancelMove = { movingAppId = null },
+        onMoveTargetClick = { targetAppId ->
+            val currentMoving = movingAppId
+            if (currentMoving != null) {
+                if (currentMoving == targetAppId) {
+                    movingAppId = null
+                } else {
+                    val orderedIds = uiState.allVisibleApps.map { it.id }
+                    val targetIdx = orderedIds.indexOf(targetAppId)
+                    if (targetIdx != -1) {
+                        settingsVm.moveAppToPosition(currentMoving, orderedIds, targetIdx)
+                    }
+                }
+            }
+        },
         onNavigate = onNavigate,
         onAddApp = {
             if (uiState.settings.settingsLocked) {
@@ -154,10 +175,10 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
                 appName = app.name,
                 appId = app.id,
                 currentColor = uiState.settings.tileColors[app.id],
-                canMoveEarlier = currentIndex > 0,
-                canMoveLater = currentIndex in 0 until orderedIds.lastIndex,
-                onMoveEarlier = { settingsVm.moveAppTile(app.id, orderedIds, -1) },
-                onMoveLater = { settingsVm.moveAppTile(app.id, orderedIds, +1) },
+                onStartMove = {
+                    movingAppId = app.id
+                    editingAppId = null
+                },
                 onColorSelected = { color -> settingsVm.setTileColor(app.id, color) },
                 onHideOrRemove = {
                     settingsVm.removeOrHideAppTile(app.id)
@@ -265,6 +286,9 @@ fun HomeScreenContent(
     activeNotificationsCount: Int,
     badgeCounts: Map<String, Int>,
     pendingMedsCount: Int,
+    movingAppId: String? = null,
+    onCancelMove: () -> Unit = {},
+    onMoveTargetClick: (String) -> Unit = {},
     onNavigate: (String) -> Unit,
     onAddApp: () -> Unit,
     onAppLongClick: (String) -> Unit,
@@ -322,11 +346,19 @@ fun HomeScreenContent(
                 .padding(innerPadding)
         ) {
             // Top Bar: Compact Glanceable Hero Card
+            val openWeather: () -> Unit = {
+                val extPkg = settings.weatherAppPackage
+                if (!extPkg.isNullOrBlank() && AppLauncher.getAppInfo(context, extPkg) != null) {
+                    AppLauncher.launchApp(context, extPkg)
+                } else {
+                    onNavigate("weather")
+                }
+            }
             HomeTopBar(
                 notificationCount = activeNotificationsCount,
                 weatherData = weatherData,
                 onNotificationsClick = { onNavigate("notifications") },
-                onWeatherClick = { onNavigate("weather") },
+                onWeatherClick = openWeather,
                 onWifiClick = onWifiClick
             )
 
@@ -341,6 +373,42 @@ fun HomeScreenContent(
                     scope.launch { pagerState.animateScrollToPage(appPageCount) }
                 }
             )
+
+            if (movingAppId != null) {
+                val movingName = allVisibleApps.find { it.id == movingAppId }?.name ?: ""
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(Icons.Default.OpenWith, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        Text(
+                            text = i18n(R.string.bezig_met_verplaatsen, movingName),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Button(
+                            onClick = onCancelMove,
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Text(i18n(R.string.klaar), fontWeight = FontWeight.Black, fontSize = 14.sp)
+                        }
+                    }
+                }
+            }
 
             // Status Card: Alleen nog voor Medicijnen
             if (pendingMedsCount > 0) {
@@ -363,12 +431,7 @@ fun HomeScreenContent(
                 val fitAll = (availableH - gap * (rows - 1)) / rows
                 val tileH = fitAll.coerceIn(96.dp, defaultTileH)
 
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    pageSpacing = 24.dp
-                ) { pageIndex ->
+                val pageContent: @Composable (Int) -> Unit = { pageIndex ->
                     if (pageIndex < appPageCount) {
                         val startIdx = pageIndex * appsPerPage
 
@@ -390,22 +453,28 @@ fun HomeScreenContent(
                                         color = app.color,
                                         small = settings.layout == LayoutType.GRID_3x4,
                                         heightOverride = tileH,
+                                        isMoving = movingAppId == app.id,
                                         badge = if (app.id == "sms" || app.id == "phone") {
                                             NotificationListener.getBadgeCountByAppId(app.id, settings.appMappings, badgeCounts)
                                         } else 0,
                                         weatherText = app.weatherOverlay,
                                         onClick = {
-                                            when {
-                                                app.id == "camera" -> AppLauncher.openSystemCamera(context)
-                                                app.id == "wifi" -> onWifiClick()
-                                                app.id == "bluetooth" -> onBluetoothClick()
-                                                app.id == "remote_support" -> onNavigate("remote_support")
-                                                app.id == "settings" -> onSettingsClick()
-                                                app.id.startsWith("mapped_") -> {
-                                                    val pkg = settings.appMappings[app.id]
-                                                    if (pkg != null) AppLauncher.launchApp(context, pkg)
+                                            if (movingAppId != null) {
+                                                onMoveTargetClick(app.id)
+                                            } else {
+                                                when {
+                                                    app.id == "camera" -> AppLauncher.openSystemCamera(context)
+                                                    app.id == "wifi" -> onWifiClick()
+                                                    app.id == "bluetooth" -> onBluetoothClick()
+                                                    app.id == "weather" -> openWeather()
+                                                    app.id == "remote_support" -> onNavigate("remote_support")
+                                                    app.id == "settings" -> onSettingsClick()
+                                                    app.id.startsWith("mapped_") -> {
+                                                        val pkg = settings.appMappings[app.id]
+                                                        if (pkg != null) AppLauncher.launchApp(context, pkg)
+                                                    }
+                                                    else -> onNavigate(app.id)
                                                 }
-                                                else -> onNavigate(app.id)
                                             }
                                         },
                                         onLongClick = { onAppLongClick(app.id) }
@@ -485,6 +554,26 @@ fun HomeScreenContent(
                                 }
                             }
                         }
+                    }
+                }
+
+                if (settings.swipeDirection == SwipeDirection.VERTICAL) {
+                    VerticalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        pageSpacing = 24.dp
+                    ) { pageIndex ->
+                        pageContent(pageIndex)
+                    }
+                } else {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        pageSpacing = 24.dp
+                    ) { pageIndex ->
+                        pageContent(pageIndex)
                     }
                 }
             }
