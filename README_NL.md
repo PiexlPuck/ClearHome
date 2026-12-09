@@ -14,10 +14,18 @@
 ## Belangrijkste functies
 
 - **Taalkeuze bij opstarten:** Kies direct bij de eerste installatie tussen **Engels** (standaard) en **Nederlands**, of wissel op elk moment in Instellingen.
-- **Duidelijk & adaptief startscherm:** Keuze uit 1x1 (Enorm), 2x3 (Groot) of 3x4 (Compact) tegels met automatische hoogteschaling en pagina-indicatoren.
-- **SOS & actieve veiligheid:** Grote SOS-noodknop met aftelling, GPS-locatie via SMS, valdetectie, automatische luidspreker en batterijwaarschuwingen.
-- **Gezondheid & dagelijkse hulpmiddelen:** Medicijnherinneringen met foto's, lokaal weeradvies, Snelkiezen met één tik, grote telefoon/berichten/contacten-knoppen, vergrootglas, zaklamp, wekker, agenda, notities en stappenteller.
+- **Duidelijk & adaptief startscherm:** Keuze uit 1x1 (Enorm), 2x3 (Groot) of 3x4 (Compact) tegels met automatische hoogteschaling, pagina-indicatoren, **Links/Rechts** of vloeiend **Omhoog/Omlaag** vegen, visueel tegels verplaatsen en eigen tegelkleuren.
+- **Toegankelijke weergave & tijdnotatie:** Schaalbare tekstgrootte, **Warm Licht** (standaard), **Donkere modus** (met snelle schakelaar) en **Hoog Contrast**, plus keuze tussen **12-uur (AM/PM)** en **24-uur** tijdnotatie in de hele app.
+- **SOS & actieve veiligheid:** Grote SOS-noodknop met bevestiging vóór de aftelling, GPS-locatie via SMS, valdetectie, automatische luidspreker en batterijwaarschuwingen.
+- **Gezondheid & dagelijkse hulpmiddelen:** Medicijnherinneringen met foto's, lokaal weeradvies (of naar keuze een externe weer-app zoals BOM), Snelkiezen met één tik, grote telefoon/berichten/contacten-knoppen, vergrootglas, zaklamp, wekker, agenda, notities en stappenteller.
 - **Beheer op afstand via SMS:** Vertrouwde SOS-contacten kunnen zonder internet locatie opvragen, een luid alarm laten afgaan of voorgelezen berichten sturen.
+
+---
+
+## Nieuw in v2.2.0
+- **12-uur / 24-uur tijdnotatie:** Nieuwe optie in Instellingen die overal in de app en tijdkiezers wordt gebruikt.
+- **Vloeiender verticaal vegen:** Verticaal bladeren op het startscherm behoudt nu natuurlijk veegmomentum.
+- **Directe updates via nieuwe repository:** App-updates en links verwijzen nu rechtstreeks naar `PiexlPuck/ClearHome`.
 
 ---
 

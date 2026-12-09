@@ -15,22 +15,30 @@
 
 ### Clear & Adaptive Home Screen
 - **First-Launch Language Selection:** Choose between **English** (default) and **Dutch** right at the start of setup, or switch anytime in Settings.
-- **Flexible Layouts:** Choose between 1x1 (Massive), 2x3 (Large), or 3x4 (Compact) grids with adaptive tile sizing and page indicators.
-- **Accessible Text & Contrast:** Scales cleanly across screen sizes and large font settings, with **Warm Light** (default), **Classic Dark**, and **High Contrast** themes.
+- **Flexible Layouts & Swipe Direction:** Choose between 1x1 (Massive), 2x3 (Large), or 3x4 (Compact) grids with adaptive tile sizing, page indicators, **Left/Right** or smooth **Up/Down** page swiping, visual tap-to-move tile reordering, and custom tile colors.
+- **Accessible Text & Contrast:** Scales cleanly across screen sizes and large font settings, with **Warm Light** (default), **Classic Dark** (with a quick Dark Mode toggle), and **High Contrast** themes.
+- **12-Hour / 24-Hour Time Format:** Switch between 12-hour (`AM`/`PM`) and 24-hour time across the home clock, alarms, calendar, call log, messages, notes, and medication reminders.
 - **One-Tap Speed Dial:** Dedicated Speed Dial home tab with customizable photo/icon contact tiles for instant calling.
 - **PIN-Protected Settings:** Settings can be locked with a salted SHA-256 hashed caregiver PIN to prevent accidental changes.
 
 ### Emergency & Active Safety
-- **One-Tap SOS:** Prominent SOS button with countdown before calling emergency contacts and sending GPS coordinates via SMS.
+- **One-Tap SOS:** Prominent SOS button with a confirmation prompt and countdown before calling emergency contacts and sending GPS coordinates via SMS.
 - **Fall Detection:** Uses device motion sensors to detect hard impacts and alert trusted contacts.
 - **Hands-Free Intercom Mode:** Automatically enables speakerphone during SOS calls.
 - **Battery & Charging Alerts:** Automated SMS alerts when battery drops low.
 
 ### Health, Weather & Everyday Essentials
 - **Visual Medication Reminders:** Reminders with medication photos, refill tracking, and missed-dose caregiver alerts.
-- **Local Weather & Safety Advice:** Traffic-light outdoor safety advice with privacy-preserving rounded coordinates.
+- **Local Weather & Safety Advice:** Traffic-light outdoor safety advice with privacy-preserving rounded coordinates, plus the option to open an external weather app (e.g., BOM) directly from the home screen.
 - **Built-in Essentials:** Large-button Phone (with `000` Australian emergency quick dial for English users), Messages, Contacts, Camera, Magnifier, Flashlight, Alarms, Calendar, Notes, and Steps.
 - **Offline Caregiver SMS Commands:** Trusted SOS contacts can request location, trigger a loud finder alarm, or send full-screen read-aloud messages via SMS.
+
+---
+
+## What's New in v2.2.0
+- **12-Hour / 24-Hour Time Format:** New selector in Settings applied consistently across all screens and time pickers.
+- **Smoother Vertical Swiping:** Fixed vertical Home screen paging so up/down swipes carry natural fling momentum.
+- **Direct Repo Updates:** App updates and repository links now point directly to `PiexlPuck/ClearHome`.
 
 ---
 
