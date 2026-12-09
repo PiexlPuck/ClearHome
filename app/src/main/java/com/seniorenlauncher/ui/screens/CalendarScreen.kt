@@ -59,6 +59,8 @@ import androidx.core.content.ContextCompat
 import com.seniorenlauncher.ui.components.ScreenHeader
 import com.seniorenlauncher.ui.components.TimeStepper
 import com.seniorenlauncher.ui.components.vibrateFeedback
+import com.seniorenlauncher.util.LocalUse24HourTime
+import com.seniorenlauncher.util.TimeFormatHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -81,6 +83,7 @@ fun CalendarScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val localeNl = remember { com.seniorenlauncher.util.Str.locale() }
+    val use24Hour = LocalUse24HourTime.current
     
     var canDrawOverlays by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     
@@ -197,7 +200,7 @@ fun CalendarScreen(onBack: () -> Unit) {
                                     isTomorrow(event.startTime) -> i18n(R.string.morgen)
                                     else -> SimpleDateFormat("EEEE d MMMM", localeNl).format(Date(event.startTime))
                                 }
-                                val timeMsg = if (event.isAllDay) i18n(R.string.de_hele_dag) else i18n(R.string.om) + SimpleDateFormat("HH:mm", localeNl).format(Date(event.startTime))
+                                val timeMsg = if (event.isAllDay) i18n(R.string.de_hele_dag) else i18n(R.string.om) + TimeFormatHelper.formatTime(event.startTime, use24Hour, localeNl)
                                 val msg = i18n(R.string.txt, dayPrefix, timeMsg, event.title)
                                 tts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "EventID")
                             }, onLongClick = { showDeleteConfirm = true })
@@ -269,6 +272,7 @@ fun CalendarScreen(onBack: () -> Unit) {
 @Composable
 fun SeniorFriendlyAddEventDialog(onDismiss: () -> Unit, onSave: (String, Long) -> Unit) {
     val context = LocalContext.current
+    val use24Hour = LocalUse24HourTime.current
     var title by remember { mutableStateOf("") }
     val calendar = remember { Calendar.getInstance().apply { add(Calendar.MINUTE, 10); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) } }
     
@@ -338,30 +342,76 @@ fun SeniorFriendlyAddEventDialog(onDismiss: () -> Unit, onSave: (String, Long) -
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(i18n(R.string.s_3_hoe_laat), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
                     Spacer(Modifier.height(16.dp))
-                    Row(
-                        Modifier.fillMaxWidth(), 
-                        horizontalArrangement = Arrangement.SpaceEvenly, 
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        TimeStepper(
-                            value = hour, 
-                            range = 0..23, 
-                            label = i18n(R.string.uur), 
-                            onValueChange = { hour = it }, 
-                            fontSize = 64.sp, 
-                            buttonSize = 80.dp,
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer
-                        )
-                        Text(":", fontSize = 64.sp, fontWeight = FontWeight.Black)
-                        TimeStepper(
-                            value = minute, 
-                            range = 0..59, 
-                            label = i18n(R.string.min), 
-                            onValueChange = { minute = it }, 
-                            fontSize = 64.sp, 
-                            buttonSize = 80.dp,
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer
-                        )
+                    if (use24Hour) {
+                        Row(
+                            Modifier.fillMaxWidth(), 
+                            horizontalArrangement = Arrangement.SpaceEvenly, 
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TimeStepper(
+                                value = hour, 
+                                range = 0..23, 
+                                label = i18n(R.string.uur), 
+                                onValueChange = { hour = it }, 
+                                fontSize = 64.sp, 
+                                buttonSize = 80.dp,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer
+                            )
+                            Text(":", fontSize = 64.sp, fontWeight = FontWeight.Black)
+                            TimeStepper(
+                                value = minute, 
+                                range = 0..59, 
+                                label = i18n(R.string.min), 
+                                onValueChange = { minute = it }, 
+                                fontSize = 64.sp, 
+                                buttonSize = 80.dp,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer
+                            )
+                        }
+                    } else {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TimeStepper(
+                                value = TimeFormatHelper.to12Hour(hour),
+                                range = 1..12,
+                                label = i18n(R.string.uur),
+                                onValueChange = { hour = TimeFormatHelper.to24Hour(it, hour >= 12) },
+                                fontSize = 64.sp,
+                                buttonSize = 80.dp,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                padZero = false
+                            )
+                            Text(":", fontSize = 64.sp, fontWeight = FontWeight.Black)
+                            TimeStepper(
+                                value = minute,
+                                range = 0..59,
+                                label = i18n(R.string.min),
+                                onValueChange = { minute = it },
+                                fontSize = 64.sp,
+                                buttonSize = 80.dp,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            listOf(false to "AM", true to "PM").forEach { (isPm, pmLabel) ->
+                                val selected = (hour >= 12) == isPm
+                                Button(
+                                    onClick = { hour = TimeFormatHelper.to24Hour(TimeFormatHelper.to12Hour(hour), isPm) },
+                                    modifier = Modifier.weight(1f).height(56.dp),
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()
+                                ) {
+                                    Text(pmLabel, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -423,6 +473,7 @@ private suspend fun insertCalendarEvent(context: Context, contentResolver: Conte
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun EventCard(event: CalendarEventInfo, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val use24Hour = LocalUse24HourTime.current
     val isPast = !event.isAllDay && event.endTime < System.currentTimeMillis()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -448,7 +499,13 @@ fun EventCard(event: CalendarEventInfo, onClick: () -> Unit, onLongClick: () -> 
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(text = if (event.isAllDay) i18n(R.string.hele_dag) else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(event.startTime)), fontSize = 24.sp, fontWeight = FontWeight.Black, color = if (isPast) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary, modifier = Modifier.width(70.dp))
+            Text(
+                text = if (event.isAllDay) i18n(R.string.hele_dag) else TimeFormatHelper.formatTime(event.startTime, use24Hour),
+                fontSize = if (use24Hour) 24.sp else 18.sp,
+                fontWeight = FontWeight.Black,
+                color = if (isPast) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.widthIn(min = if (use24Hour) 70.dp else 96.dp)
+            )
             Spacer(Modifier.width(12.dp))
             Box(Modifier.width(2.dp).height(40.dp).background(if (isPast) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.primary))
             Spacer(Modifier.width(20.dp))

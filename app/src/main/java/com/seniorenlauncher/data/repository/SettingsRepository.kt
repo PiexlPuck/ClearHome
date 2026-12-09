@@ -44,6 +44,7 @@ class SettingsRepository(private val context: Context) {
         val CONFIRM_SPEED_DIAL_CALL = booleanPreferencesKey("confirm_speed_dial_call")
         val SWIPE_DIRECTION = stringPreferencesKey("swipe_direction")
         val WEATHER_APP_PACKAGE = stringPreferencesKey("weather_app_package")
+        val USE_24_HOUR_TIME = booleanPreferencesKey("use_24_hour_time")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -88,7 +89,8 @@ class SettingsRepository(private val context: Context) {
             showSosBar = prefs[SHOW_SOS_BAR] ?: true,
             confirmSpeedDialCall = prefs[CONFIRM_SPEED_DIAL_CALL] ?: false,
             swipeDirection = try { SwipeDirection.valueOf(prefs[SWIPE_DIRECTION] ?: SwipeDirection.HORIZONTAL.name) } catch (e: Exception) { SwipeDirection.HORIZONTAL },
-            weatherAppPackage = prefs[WEATHER_APP_PACKAGE]
+            weatherAppPackage = prefs[WEATHER_APP_PACKAGE],
+            use24HourTime = prefs[USE_24_HOUR_TIME] ?: true
         )
     }
 
@@ -118,6 +120,7 @@ class SettingsRepository(private val context: Context) {
             prefs[SWIPE_DIRECTION] = updated.swipeDirection.name
             if (updated.weatherAppPackage != null) prefs[WEATHER_APP_PACKAGE] = updated.weatherAppPackage
             else prefs.remove(WEATHER_APP_PACKAGE)
+            prefs[USE_24_HOUR_TIME] = updated.use24HourTime
         }
     }
 
@@ -221,6 +224,10 @@ class SettingsRepository(private val context: Context) {
             if (packageName.isNullOrBlank()) it.remove(WEATHER_APP_PACKAGE)
             else it[WEATHER_APP_PACKAGE] = packageName
         }
+    }
+
+    suspend fun setUse24HourTime(use24Hour: Boolean) {
+        context.dataStore.edit { it[USE_24_HOUR_TIME] = use24Hour }
     }
 
     suspend fun updateSteps(sensorValue: Float) {

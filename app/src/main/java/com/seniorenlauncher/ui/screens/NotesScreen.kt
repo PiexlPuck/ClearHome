@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.sp
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.Note
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.util.LocalUse24HourTime
+import com.seniorenlauncher.util.TimeFormatHelper
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -102,7 +104,8 @@ fun NotesScreen(onBack: () -> Unit) {
 
 @Composable
 fun NoteCard(note: Note, onClick: () -> Unit, onDelete: () -> Unit) {
-    val dateStr = SimpleDateFormat("d MMMM HH:mm", Locale.getDefault()).format(Date(note.updatedAt))
+    val use24Hour = LocalUse24HourTime.current
+    val dateStr = TimeFormatHelper.formatDateTime(note.updatedAt, "d MMMM", use24Hour)
     
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },

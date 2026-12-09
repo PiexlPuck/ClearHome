@@ -43,6 +43,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.seniorenlauncher.data.model.Conversation
 import com.seniorenlauncher.data.model.SmsMessage
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.util.LocalUse24HourTime
+import com.seniorenlauncher.util.TimeFormatHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -270,7 +272,7 @@ fun ConversationItem(conv: Conversation, onClick: (Conversation) -> Unit, zoom: 
                 }
                 Text(conv.snippet, fontSize = (18 * zoom).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(formatTime(conv.date), fontSize = (14 * zoom).sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(formatTime(conv.date, LocalUse24HourTime.current), fontSize = (14 * zoom).sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -372,7 +374,7 @@ fun MessageBubble(message: SmsMessage, zoom: Float) {
             )
         }
         Text(
-            text = formatTime(message.timestamp),
+            text = formatTime(message.timestamp, LocalUse24HourTime.current),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -485,4 +487,4 @@ fun DefaultSmsBanner(onSet: () -> Unit) {
     }
 }
 
-fun formatTime(timestamp: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(timestamp))
+fun formatTime(timestamp: Long, use24Hour: Boolean = true): String = TimeFormatHelper.formatTime(timestamp, use24Hour)

@@ -35,6 +35,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.seniorenlauncher.data.model.AlarmEntry
 import com.seniorenlauncher.ui.components.ScreenHeader
 import com.seniorenlauncher.ui.components.TimeStepper
+import com.seniorenlauncher.util.LocalUse24HourTime
+import com.seniorenlauncher.util.TimeFormatHelper
 import java.util.Locale
 
 @Composable
@@ -160,6 +162,7 @@ fun AlarmScreen(onBack: () -> Unit, viewModel: AlarmViewModel = viewModel()) {
 
 @Composable
 fun AlarmItem(alarm: AlarmEntry, onToggle: () -> Unit, onDelete: () -> Unit, onEdit: () -> Unit) {
+    val use24Hour = LocalUse24HourTime.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -177,7 +180,7 @@ fun AlarmItem(alarm: AlarmEntry, onToggle: () -> Unit, onDelete: () -> Unit, onE
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = String.format(Locale.getDefault(), "%02d:%02d", alarm.hour, alarm.minute),
+                        text = TimeFormatHelper.formatHourMinute(alarm.hour, alarm.minute, use24Hour),
                         fontSize = 36.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = if (alarm.enabled) MaterialTheme.colorScheme.onPrimaryContainer 
@@ -231,6 +234,7 @@ data class SoundInfo(val name: String, val uri: String)
 @Composable
 fun AlarmEditDialog(initialAlarm: AlarmEntry, isNew: Boolean, onDismiss: () -> Unit, onSave: (AlarmEntry) -> Unit) {
     val context = LocalContext.current
+    val use24Hour = LocalUse24HourTime.current
     var hour by remember { mutableIntStateOf(initialAlarm.hour) }
     var minute by remember { mutableIntStateOf(initialAlarm.minute) }
     var label by remember { mutableStateOf(initialAlarm.label) }
@@ -312,14 +316,26 @@ fun AlarmEditDialog(initialAlarm: AlarmEntry, isNew: Boolean, onDismiss: () -> U
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TimeStepper(
-                        value = hour,
-                        range = 0..23,
-                        label = i18n(R.string.uren),
-                        onValueChange = { hour = it },
-                        fontSize = 52.sp,
-                        buttonSize = 64.dp
-                    )
+                    if (use24Hour) {
+                        TimeStepper(
+                            value = hour,
+                            range = 0..23,
+                            label = i18n(R.string.uren),
+                            onValueChange = { hour = it },
+                            fontSize = 52.sp,
+                            buttonSize = 64.dp
+                        )
+                    } else {
+                        TimeStepper(
+                            value = TimeFormatHelper.to12Hour(hour),
+                            range = 1..12,
+                            label = i18n(R.string.uren),
+                            onValueChange = { hour = TimeFormatHelper.to24Hour(it, hour >= 12) },
+                            fontSize = 52.sp,
+                            buttonSize = 64.dp,
+                            padZero = false
+                        )
+                    }
                     Text(":", fontSize = 48.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp))
                     TimeStepper(
                         value = minute,
@@ -329,6 +345,25 @@ fun AlarmEditDialog(initialAlarm: AlarmEntry, isNew: Boolean, onDismiss: () -> U
                         fontSize = 52.sp,
                         buttonSize = 64.dp
                     )
+                }
+
+                if (!use24Hour) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        listOf(false to "AM", true to "PM").forEach { (isPm, pmLabel) ->
+                            val selected = (hour >= 12) == isPm
+                            Button(
+                                onClick = { hour = TimeFormatHelper.to24Hour(TimeFormatHelper.to12Hour(hour), isPm) },
+                                modifier = Modifier.weight(1f).height(52.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()
+                            ) {
+                                Text(pmLabel, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                            }
+                        }
+                    }
                 }
                 
                 OutlinedTextField(

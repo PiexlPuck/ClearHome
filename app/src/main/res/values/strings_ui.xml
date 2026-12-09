@@ -628,4 +628,7 @@
     <string name="sos_bevestig_titel">SOS Noodoproep starten?</string>
     <string name="sos_bevestig_tekst">Hiermee wordt een noodmelding gestart en worden uw noodcontacten gewaarschuwd.</string>
     <string name="ja_start_sos">JA, START SOS</string>
+    <string name="tijdformaat">Tijdnotatie</string>
+    <string name="tijd_12_uur">12-uur (2:30 PM)</string>
+    <string name="tijd_24_uur">24-uur (14:30)</string>
 </resources>

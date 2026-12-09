@@ -39,7 +39,9 @@ import com.seniorenlauncher.data.model.Medication
 import com.seniorenlauncher.data.model.MedicationLog
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.util.LocalUse24HourTime
 import com.seniorenlauncher.util.MedicationAlarmScheduler
+import com.seniorenlauncher.util.TimeFormatHelper
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -292,6 +294,7 @@ fun MedicationActionCard(med: Medication, onTaken: () -> Unit) {
 
 @Composable
 fun MedicationInfoCard(med: Medication, onDelete: () -> Unit, onEdit: () -> Unit) {
+    val use24Hour = LocalUse24HourTime.current
     val isLowStock = med.stockCount <= med.lowStockThreshold
     
     Surface(
@@ -322,7 +325,7 @@ fun MedicationInfoCard(med: Medication, onDelete: () -> Unit, onEdit: () -> Unit
                 }
                 Column(Modifier.weight(1f)) {
                     Text(med.name, fontSize = 22.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
-                    Text(i18n(R.string.txt_2, med.dose, med.times), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(i18n(R.string.txt_2, med.dose, TimeFormatHelper.formatStoredTimeString(med.times, use24Hour)), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = onDelete) {
                     Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -362,6 +365,7 @@ fun MedicationInfoCard(med: Medication, onDelete: () -> Unit, onEdit: () -> Unit
 
 @Composable
 fun MedicationHistoryView(logs: List<MedicationLog>, meds: List<Medication>) {
+    val use24Hour = LocalUse24HourTime.current
     if (logs.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(i18n(R.string.nog_geen_geschiedenis), color = Color.Gray, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -388,7 +392,7 @@ fun MedicationHistoryView(logs: List<MedicationLog>, meds: List<Medication>) {
                         Spacer(Modifier.width(20.dp))
                         Column {
                             Text(med?.name ?: i18n(R.string.verwijderd_medicijn), fontWeight = FontWeight.Black, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
-                            Text(i18n(R.string.om_2, dateStr, log.time), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(i18n(R.string.om_2, dateStr, TimeFormatHelper.formatStoredTimeString(log.time, use24Hour)), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -404,6 +408,7 @@ fun MedicationEditDialog(
     onSave: (Medication) -> Unit
 ) {
     val context = LocalContext.current
+    val use24Hour = LocalUse24HourTime.current
     var name by remember { mutableStateOf(medication?.name ?: "") }
     var dose by remember { mutableStateOf(medication?.dose ?: "") }
     var stock by remember { mutableStateOf(medication?.stockCount?.toString() ?: "30") }
@@ -523,7 +528,7 @@ fun MedicationEditDialog(
                         shape = RoundedCornerShape(20.dp)
                     ) {
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(time, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                            Text(TimeFormatHelper.formatStoredTimeString(time, use24Hour), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                             IconButton(onClick = { selectedTimes.remove(time) }) { Icon(Icons.Default.Close, null, tint = Color(0xFFEF4444)) }
                         }
                     }
@@ -537,7 +542,7 @@ fun MedicationEditDialog(
                                 selectedTimes.add(timeStr)
                                 selectedTimes.sort()
                             }
-                        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
+                        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), use24Hour).show()
                     }, 
                     modifier = Modifier.fillMaxWidth().height(70.dp),
                     shape = RoundedCornerShape(24.dp),

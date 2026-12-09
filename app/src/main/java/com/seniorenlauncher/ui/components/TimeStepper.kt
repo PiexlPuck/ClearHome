@@ -40,7 +40,8 @@ fun TimeStepper(
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 48.sp,
     buttonSize: Dp = 64.dp,
-    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    padZero: Boolean = true
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -59,7 +60,7 @@ fun TimeStepper(
         }
 
         Text(
-            text = String.format(Locale.getDefault(), "%02d", value),
+            text = if (padZero) String.format(Locale.getDefault(), "%02d", value) else value.toString(),
             fontSize = fontSize,
             fontWeight = FontWeight.Black,
             modifier = Modifier.padding(vertical = 4.dp)

@@ -1,4 +1,4 @@
-# Privacy Policy — ClearHome (v2.1.0)
+# Privacy Policy — ClearHome (v2.2.0)
 
 ## Summary
 ClearHome is designed with a **Privacy by Design** approach. We operate **no external backend servers** and collect **no analytics, ads, or user profiles**.

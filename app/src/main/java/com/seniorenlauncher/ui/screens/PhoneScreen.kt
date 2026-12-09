@@ -64,6 +64,8 @@ import coil.compose.AsyncImage
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.QuickContact
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.util.LocalUse24HourTime
+import com.seniorenlauncher.util.TimeFormatHelper
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -648,7 +650,7 @@ fun CallLogItem(entry: CallLogEntry, onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${formatCallTime(entry.date)} • ${entry.number}",
+                    text = "${formatCallTime(entry.date, LocalUse24HourTime.current)} • ${entry.number}",
                     fontSize = 15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -808,11 +810,14 @@ private fun tryGetMyNumber(context: Context): String? {
     } catch (e: Exception) { null }
 }
 
-fun formatCallTime(timestamp: Long): String {
+fun formatCallTime(timestamp: Long, use24Hour: Boolean = true): String {
     val now = Calendar.getInstance()
     val time = Calendar.getInstance().apply { timeInMillis = timestamp }
-    val format = if (now.get(Calendar.DATE) == time.get(Calendar.DATE)) "HH:mm" else "d MMM, HH:mm"
-    return SimpleDateFormat(format, Locale.getDefault()).format(Date(timestamp))
+    return if (now.get(Calendar.DATE) == time.get(Calendar.DATE)) {
+        TimeFormatHelper.formatTime(timestamp, use24Hour)
+    } else {
+        TimeFormatHelper.formatDateTime(timestamp, "d MMM", use24Hour, separator = ", ")
+    }
 }
 
 fun fetchCallLog(context: Context): List<CallLogEntry> {

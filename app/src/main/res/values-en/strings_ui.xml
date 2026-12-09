@@ -628,4 +628,7 @@
     <string name="sos_bevestig_titel">Start SOS Emergency Alert?</string>
     <string name="sos_bevestig_tekst">This will start an emergency countdown and alert your emergency contacts.</string>
     <string name="ja_start_sos">YES, START SOS</string>
+    <string name="tijdformaat">Time Format</string>
+    <string name="tijd_12_uur">12-hour (2:30 PM)</string>
+    <string name="tijd_24_uur">24-hour (14:30)</string>
 </resources>

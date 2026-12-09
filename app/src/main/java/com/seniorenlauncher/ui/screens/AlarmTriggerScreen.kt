@@ -50,7 +50,9 @@ import coil.compose.AsyncImage
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.MedicationLog
 import com.seniorenlauncher.receiver.AlarmReceiver
+import com.seniorenlauncher.util.LocalUse24HourTime
 import com.seniorenlauncher.util.MedicationAlarmScheduler
+import com.seniorenlauncher.util.TimeFormatHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -96,7 +98,8 @@ fun AlarmTriggerScreen(
     val agendaTitle = activity?.intent?.getStringExtra("agendaTitle") ?: ""
 
     var isNightLampMode by remember { mutableStateOf(false) }
-    var currentTime by remember { mutableStateOf(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())) }
+    val use24Hour by rememberUpdatedState(LocalUse24HourTime.current)
+    var currentTime by remember(use24Hour) { mutableStateOf(TimeFormatHelper.formatTime(Date(), use24Hour)) }
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
     var isTtsReady by remember { mutableStateOf(false) }
 
@@ -188,7 +191,7 @@ fun AlarmTriggerScreen(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, 0))
             else vibrator.vibrate(timings, 0)
         } catch (e: Exception) {}
-        while (true) { currentTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()); delay(1000) }
+        while (true) { currentTime = TimeFormatHelper.formatTime(Date(), use24Hour); delay(1000) }
     }
 
     DisposableEffect(Unit) {

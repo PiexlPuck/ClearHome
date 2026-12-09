@@ -223,6 +223,10 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { repository.setWeatherAppPackage(packageName) }
     }
 
+    fun updateUse24HourTime(use24Hour: Boolean) {
+        viewModelScope.launch { repository.setUse24HourTime(use24Hour) }
+    }
+
     fun lockSettings() {
         _sessionUnlocked.value = false
         viewModelScope.launch { repository.setSettingsLocked(true) }

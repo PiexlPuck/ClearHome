@@ -32,7 +32,8 @@ data class AppSettings(
     val showSosBar: Boolean = true,
     val confirmSpeedDialCall: Boolean = false,
     val swipeDirection: SwipeDirection = SwipeDirection.HORIZONTAL,
-    val weatherAppPackage: String? = null
+    val weatherAppPackage: String? = null,
+    val use24HourTime: Boolean = true
 )
 
 @Entity(tableName = "contacts")

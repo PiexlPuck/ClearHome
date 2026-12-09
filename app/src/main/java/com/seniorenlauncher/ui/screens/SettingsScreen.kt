@@ -68,6 +68,7 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         onToggleConfirmSpeedDialCall = { vm.toggleConfirmSpeedDialCall() },
         onUpdateSwipeDirection = { vm.updateSwipeDirection(it) },
         onSelectWeatherApp = { vm.setWeatherAppPackage(it) },
+        onUpdateUse24HourTime = { vm.updateUse24HourTime(it) },
         onLockSettings = { vm.lockSettings() }
     )
 }
@@ -94,6 +95,7 @@ fun SettingsScreenContent(
     onToggleConfirmSpeedDialCall: () -> Unit = {},
     onUpdateSwipeDirection: (SwipeDirection) -> Unit = {},
     onSelectWeatherApp: (String?) -> Unit = {},
+    onUpdateUse24HourTime: (Boolean) -> Unit = {},
     isSessionUnlocked: Boolean = false,
     onGrantSessionUnlock: () -> Unit = {},
     onChangePin: (String) -> Unit = {}
@@ -292,6 +294,31 @@ fun SettingsScreenContent(
                     )
                     Text("A", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
+
+                Spacer(Modifier.height(12.dp))
+
+                Text(i18n(R.string.tijdformaat), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        false to i18n(R.string.tijd_12_uur),
+                        true to i18n(R.string.tijd_24_uur)
+                    ).forEach { (is24, label) ->
+                        val selected = settings.use24HourTime == is24
+                        Button(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onUpdateUse24HourTime(is24)
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()
+                        ) {
+                            Text(label, fontSize = 14.sp, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
 
                 SettToggle(i18n(R.string.automatische_nachtmodus), settings.nightModeAuto) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)

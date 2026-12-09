@@ -1,4 +1,4 @@
-# ClearHome (v2.1.0)
+# ClearHome (v2.2.0)
 
 [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/PiexlPuck/ClearHome)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)

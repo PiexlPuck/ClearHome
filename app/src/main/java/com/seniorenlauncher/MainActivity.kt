@@ -24,6 +24,7 @@ import com.seniorenlauncher.ui.screens.*
 import com.seniorenlauncher.ui.theme.SeniorenLauncherTheme
 import com.seniorenlauncher.ui.screens.home.*
 import com.seniorenlauncher.service.SeniorInCallService
+import com.seniorenlauncher.util.LocalUse24HourTime
 import com.seniorenlauncher.util.SecurityUtils
 import com.seniorenlauncher.util.UpdateManager
 import android.telecom.Call
@@ -116,67 +117,69 @@ class MainActivity : ComponentActivity() {
             }
 
             SeniorenLauncherTheme(appTheme = settings.theme, fontSize = settings.fontSize) {
-                Surface(Modifier.fillMaxSize()) {
-                    if (isFallDetected) {
-                        FallDetectionDialog(
-                            onConfirm = {
-                                fallDetectedTriggered.value = false
-                                clearLockscreenBypass()
-                                val intent = Intent(this@MainActivity, com.seniorenlauncher.service.SOSService::class.java)
-                                startForegroundService(intent)
-                            },
-                            onCancel = {
-                                fallDetectedTriggered.value = false
-                                clearLockscreenBypass()
-                            }
-                        )
-                    } else if (triggerLabel != null) {
-                        AlarmTriggerScreen(
-                            label = triggerLabel!!,
-                            alarmId = alarmId,
-                            soundName = soundUri,
-                            isForcedRemote = isRemote,
-                            onDismiss = {
-                                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                                nm.cancel(alarmId.toInt())
-                                if (triggerLabel!!.startsWith("Medicijn:")) {
-                                    nm.cancel(alarmId.toInt() + 5000)
+                CompositionLocalProvider(LocalUse24HourTime provides settings.use24HourTime) {
+                    Surface(Modifier.fillMaxSize()) {
+                        if (isFallDetected) {
+                            FallDetectionDialog(
+                                onConfirm = {
+                                    fallDetectedTriggered.value = false
+                                    clearLockscreenBypass()
+                                    val intent = Intent(this@MainActivity, com.seniorenlauncher.service.SOSService::class.java)
+                                    startForegroundService(intent)
+                                },
+                                onCancel = {
+                                    fallDetectedTriggered.value = false
+                                    clearLockscreenBypass()
                                 }
-                                alarmTriggered.value = null
-                                alarmSoundUri.value = null
-                                alarmIsRemote.value = false
-                                currentAlarmId.value = -1L
-                                clearLockscreenBypass()
-                            },
-                            onNavigateToWeather = {
-                                navigateToWeatherAfterAlarm.value = true
-                            }
-                        )
-                    } else if (loadedSettings == null) {
-                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
-                    } else if (!loadedSettings!!.hasCompletedSetup) {
-                        SetupWizardScreen(
-                            onFinished = { settingsVm.completeSetup() },
-                            settingsVm = settingsVm
-                        )
-                    } else {
-                        Column(
-                            Modifier
-                                .fillMaxSize()
-                                .navigationBarsPadding()
-                        ) {
-                            Box(Modifier.weight(1f)) {
-                                AppNavigation(
-                                    settingsVm = settingsVm,
-                                    initialSmsAddress = smsAddress,
-                                    initialIncomingCall = showIncomingCall || (currentCall != null && currentCall?.state == Call.STATE_RINGING),
-                                    initialWeatherNav = shouldNavToWeather,
-                                    returnHomeTrigger = returnHomeTrigger.intValue,
-                                    onNavigatedToSms = { navigateToSmsAddress.value = null },
-                                    onNavigatedToCall = { navigateToIncomingCall.value = false },
-                                    onNavigatedToWeather = { navigateToWeatherAfterAlarm.value = false },
-                                    onRouteChanged = { currentRouteState.value = it }
-                                )
+                            )
+                        } else if (triggerLabel != null) {
+                            AlarmTriggerScreen(
+                                label = triggerLabel!!,
+                                alarmId = alarmId,
+                                soundName = soundUri,
+                                isForcedRemote = isRemote,
+                                onDismiss = {
+                                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                                    nm.cancel(alarmId.toInt())
+                                    if (triggerLabel!!.startsWith("Medicijn:")) {
+                                        nm.cancel(alarmId.toInt() + 5000)
+                                    }
+                                    alarmTriggered.value = null
+                                    alarmSoundUri.value = null
+                                    alarmIsRemote.value = false
+                                    currentAlarmId.value = -1L
+                                    clearLockscreenBypass()
+                                },
+                                onNavigateToWeather = {
+                                    navigateToWeatherAfterAlarm.value = true
+                                }
+                            )
+                        } else if (loadedSettings == null) {
+                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+                        } else if (!loadedSettings!!.hasCompletedSetup) {
+                            SetupWizardScreen(
+                                onFinished = { settingsVm.completeSetup() },
+                                settingsVm = settingsVm
+                            )
+                        } else {
+                            Column(
+                                Modifier
+                                    .fillMaxSize()
+                                    .navigationBarsPadding()
+                            ) {
+                                Box(Modifier.weight(1f)) {
+                                    AppNavigation(
+                                        settingsVm = settingsVm,
+                                        initialSmsAddress = smsAddress,
+                                        initialIncomingCall = showIncomingCall || (currentCall != null && currentCall?.state == Call.STATE_RINGING),
+                                        initialWeatherNav = shouldNavToWeather,
+                                        returnHomeTrigger = returnHomeTrigger.intValue,
+                                        onNavigatedToSms = { navigateToSmsAddress.value = null },
+                                        onNavigatedToCall = { navigateToIncomingCall.value = false },
+                                        onNavigatedToWeather = { navigateToWeatherAfterAlarm.value = false },
+                                        onRouteChanged = { currentRouteState.value = it }
+                                    )
+                                }
                             }
                         }
                     }

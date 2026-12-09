@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -429,7 +430,8 @@ fun HomeScreenContent(
                 val defaultTileH = if (settings.layout == LayoutType.GRID_3x4) 120.dp else 168.dp
                 val availableH = (maxHeight - 16.dp).coerceAtLeast(120.dp)
                 val fitAll = (availableH - gap * (rows - 1)) / rows
-                val tileH = fitAll.coerceIn(96.dp, defaultTileH)
+                val minTileH = if (settings.swipeDirection == SwipeDirection.VERTICAL) 84.dp else 96.dp
+                val tileH = fitAll.coerceIn(minTileH, defaultTileH)
 
                 val pageContent: @Composable (Int) -> Unit = { pageIndex ->
                     if (pageIndex < appPageCount) {
@@ -438,6 +440,7 @@ fun HomeScreenContent(
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(cols),
                             modifier = Modifier.fillMaxSize(),
+                            userScrollEnabled = settings.swipeDirection != SwipeDirection.VERTICAL,
                             verticalArrangement = Arrangement.spacedBy(gap),
                             horizontalArrangement = Arrangement.spacedBy(gap)
                         ) {
@@ -520,6 +523,7 @@ fun HomeScreenContent(
                             LazyVerticalGrid(
                                 columns = GridCells.Fixed(cols),
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
+                                userScrollEnabled = settings.swipeDirection != SwipeDirection.VERTICAL,
                                 verticalArrangement = Arrangement.spacedBy(gap),
                                 horizontalArrangement = Arrangement.spacedBy(gap)
                             ) {
@@ -562,7 +566,12 @@ fun HomeScreenContent(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        pageSpacing = 24.dp
+                        pageSpacing = 24.dp,
+                        beyondViewportPageCount = 1,
+                        flingBehavior = PagerDefaults.flingBehavior(
+                            state = pagerState,
+                            snapPositionalThreshold = 0.35f
+                        )
                     ) { pageIndex ->
                         pageContent(pageIndex)
                     }
@@ -571,7 +580,8 @@ fun HomeScreenContent(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        pageSpacing = 24.dp
+                        pageSpacing = 24.dp,
+                        beyondViewportPageCount = 1
                     ) { pageIndex ->
                         pageContent(pageIndex)
                     }

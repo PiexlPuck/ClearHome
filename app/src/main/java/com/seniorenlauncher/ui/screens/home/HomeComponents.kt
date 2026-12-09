@@ -31,9 +31,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,7 +44,9 @@ import coil.compose.AsyncImage
 import com.seniorenlauncher.R
 import com.seniorenlauncher.data.model.QuickContact
 import com.seniorenlauncher.data.model.WeatherData
+import com.seniorenlauncher.util.LocalUse24HourTime
 import com.seniorenlauncher.util.Str
+import com.seniorenlauncher.util.TimeFormatHelper
 import com.seniorenlauncher.util.i18n
 import java.text.SimpleDateFormat
 import java.util.*
@@ -56,18 +61,19 @@ fun HomeTopBar(
 ) {
     val context = LocalContext.current
     val locale = remember { Str.locale() }
-    var currentTime by remember { mutableStateOf(SimpleDateFormat("HH:mm", locale).format(Date())) }
+    val use24Hour = LocalUse24HourTime.current
+    var currentTimeParts by remember(use24Hour) { mutableStateOf(TimeFormatHelper.formatTimeParts(Date(), use24Hour, locale)) }
     var currentDate by remember { mutableStateOf(SimpleDateFormat("EEE, d MMM", locale).format(Date())) }
 
     var batteryLevel by remember { mutableIntStateOf(100) }
     var isCharging by remember { mutableStateOf(false) }
     var isWifiConnected by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(use24Hour) {
         while (true) {
             val now = Date()
             val loc = Str.locale()
-            currentTime = SimpleDateFormat("HH:mm", loc).format(now)
+            currentTimeParts = TimeFormatHelper.formatTimeParts(now, use24Hour, loc)
             currentDate = SimpleDateFormat("EEE, d MMM", loc).format(now)
 
             val batteryStatus: Intent? = IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { filter ->
@@ -111,9 +117,17 @@ fun HomeTopBar(
                     // Left: Time & Date (never crowded by disconnected Wi-Fi text)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = currentTime,
+                            text = buildAnnotatedString {
+                                append(currentTimeParts.first)
+                                currentTimeParts.second?.let { period ->
+                                    withStyle(SpanStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)) {
+                                        append(" $period")
+                                    }
+                                }
+                            },
                             maxLines = 1,
                             softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                             fontSize = 38.sp,
                             fontWeight = FontWeight.Black,
                             color = MaterialTheme.colorScheme.onSurface,
