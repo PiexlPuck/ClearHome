@@ -1,6 +1,6 @@
 # ClearHome (v2.1.0)
 
-[![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/PiexlPuck/senioren-launcher)
+[![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/PiexlPuck/ClearHome)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25-brightgreen.svg)](PRIVACY.md)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-green.svg)](https://developer.android.com)
@@ -37,13 +37,15 @@
 ## Privacy & Security
 - All contacts, medications, notes, and emergency info stay locally on the device (`allowBackup="false"`).
 - No analytics, advertising, or third-party tracking SDKs.
-- Auto-updates check `PiexlPuck/senioren-launcher` over HTTPS with SHA-256 and signature verification.
+- Auto-updates check `PiexlPuck/ClearHome` over HTTPS with SHA-256 and signature verification.
 - See [PRIVACY.md](PRIVACY.md) for full details.
 
 ---
 
 ## Downloads
-Prebuilt APKs and SHA-256 checksums are published under [GitHub Releases](https://github.com/PiexlPuck/senioren-launcher/releases).
+Prebuilt APKs and SHA-256 checksums are published under [GitHub Releases](https://github.com/PiexlPuck/ClearHome/releases).
+
+See [RELEASING.md](RELEASING.md) for how ClearHome is tested, built into an APK, and released to GitHub.
 
 ---
 

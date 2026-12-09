@@ -1,6 +1,6 @@
 # ClearHome (v2.1.0)
 
-[![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/PiexlPuck/senioren-launcher)
+[![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/PiexlPuck/ClearHome)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25-brightgreen.svg)](PRIVACY.md)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-green.svg)](https://developer.android.com)
@@ -27,7 +27,7 @@ Alle persoonlijke gegevens blijven lokaal op het toestel (`allowBackup="false"`)
 ---
 
 ## Downloads
-Voorgebouwde APK's en SHA-256-controlesommen zijn beschikbaar onder [GitHub Releases](https://github.com/PiexlPuck/senioren-launcher/releases).
+Voorgebouwde APK's en SHA-256-controlesommen zijn beschikbaar onder [GitHub Releases](https://github.com/PiexlPuck/ClearHome/releases). Zie [RELEASING.md](RELEASING.md) voor de test-, bouw- en releaseprocedure.
 
 ---
 

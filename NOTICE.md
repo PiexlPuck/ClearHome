@@ -4,7 +4,7 @@
 
 ## Copyright
 - Copyright (C) 2026 Senioren Launcher Contributors (original project: https://github.com/cma58/senioren-launcher)
-- Copyright (C) 2026 ClearHome Contributors / PiexlPuck (modifications and rebranding: https://github.com/PiexlPuck/senioren-launcher)
+- Copyright (C) 2026 ClearHome Contributors / PiexlPuck (modifications and rebranding: https://github.com/PiexlPuck/ClearHome)
 
 ## Summary of Modifications in ClearHome
 ClearHome is a modified derivative work based on `cma58/senioren-launcher` (GPL-3.0). Key modifications include:

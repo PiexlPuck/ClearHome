@@ -521,7 +521,7 @@ fun SettingsScreenContent(
                 Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/PiexlPuck/senioren-launcher"))
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/PiexlPuck/ClearHome"))
                         context.startActivity(intent)
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),

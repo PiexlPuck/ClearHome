@@ -68,7 +68,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
 
             Button(
                 onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/PiexlPuck/senioren-launcher/blob/main/PRIVACY.md"))
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/PiexlPuck/ClearHome/blob/main/PRIVACY.md"))
                     context.startActivity(intent)
                 },
                 modifier = Modifier.fillMaxWidth().height(70.dp),

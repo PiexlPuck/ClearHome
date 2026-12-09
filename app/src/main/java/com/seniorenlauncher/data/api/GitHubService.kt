@@ -3,6 +3,6 @@ package com.seniorenlauncher.data.api
 import retrofit2.http.GET
 
 interface GitHubService {
-    @GET("repos/PiexlPuck/senioren-launcher/releases/latest")
+    @GET("repos/PiexlPuck/ClearHome/releases/latest")
     suspend fun getLatestRelease(): GitHubRelease
 }
